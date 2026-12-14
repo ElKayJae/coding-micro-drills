@@ -8,12 +8,16 @@ A no-build static practice app for Kotlin interview patterns inspired by Blind 7
 
 ## Run locally
 
-Open `index.html` in a browser. Keep `question-bank.js` alongside it.
+For a quick preview, open `index.html` in a browser. To test install/offline behavior, serve the folder from `localhost` (service workers do not run from `file://`).
 
-Quick sessions link two concepts across pattern choice, algorithm steps, and Kotlin syntax. Questions you answer correctly return at increasing intervals; missed questions return the next day and can also be practiced from the Missed / Gotchas queue. Progress is stored in this browser.
+Quick sessions link two concepts across pattern choice, algorithm steps, and Kotlin syntax. The Kotlin gotcha cards rotate daily and focus on missed questions or due reviews when available. Questions you answer correctly return at increasing intervals; missed questions return the next day and can also be practiced from the Missed / Gotchas queue. Progress is stored in this browser on this device.
 
-The app loads Tailwind CSS and Google Fonts from CDNs, so those styles require an internet connection.
+## Install on Android
+
+Open the live app in Chrome. Use the **Install App** prompt when it appears, or open Chrome's ⋮ menu and choose **Install app** / **Add to Home screen**. The app shell is cached for offline use after the first successful online load. Practice progress remains local to each device/browser and does not sync.
 
 ## Deployment
 
-GitHub Pages deploys the `main` branch from the repository root. No build step is required.
+GitHub Pages deploys the `main` branch from the repository root. The compiled stylesheet is committed, so deploying and using the app requires no build step.
+
+When changing Tailwind classes, run `npm install` once and `npm run build:css`, then commit the updated `styles.css`.

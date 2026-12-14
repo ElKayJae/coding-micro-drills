@@ -4,41 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kotlin & Blind 75 Micro-Drills</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            duo: {
-              bg: '#131F24',
-              card: '#1D2C33',
-              cardHover: '#24363F',
-              border: '#37464F',
-              green: '#58CC02',
-              greenShadow: '#46A302',
-              blue: '#1CB0F6',
-              blueShadow: '#1899D6',
-              red: '#FF4B4B',
-              redShadow: '#D33131',
-              amber: '#FFC800',
-              amberShadow: '#E5A500',
-              purple: '#CE82FF',
-              purpleShadow: '#A55EEA'
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <meta name="theme-color" content="#131F24" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kotlin Drills" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+  <link rel="stylesheet" href="./styles.css" />
   <style>
     body {
       background-color: #131F24;
@@ -211,10 +184,21 @@
           <p class="text-sm text-slate-300 leading-relaxed">
             Practice two linked concepts: choose a strategy, rebuild its steps, then type a key Kotlin expression. Due reviews return sooner.
           </p>
+          <p id="ios-install-hint" class="hidden text-xs text-duo-blue pt-1">
+            Add this app: tap Share, then choose “Add to Home Screen”.
+          </p>
+          <p id="android-install-hint" class="hidden text-xs text-duo-blue pt-1">
+            In Chrome, open ⋮ and choose “Install app” or “Add to Home screen”.
+          </p>
         </div>
-        <button onclick="startDeck('warmup')" class="btn-3d btn-green shrink-0 px-5 py-3 rounded-2xl font-extrabold text-sm uppercase tracking-wide cursor-pointer">
-          Start 6-Card Ramp
-        </button>
+        <div class="flex flex-col gap-2 shrink-0">
+          <button onclick="startDeck('warmup')" class="btn-3d btn-green px-5 py-3 rounded-2xl font-extrabold text-sm uppercase tracking-wide cursor-pointer">
+            Start 6-Card Ramp
+          </button>
+          <button id="install-app-button" type="button" class="hidden px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide bg-duo-card border border-duo-border text-slate-200 hover:border-duo-green transition cursor-pointer">
+            Install App
+          </button>
+        </div>
       </div>
 
       <!-- Mode Selector Toggle (Progressive Ramp vs Stage Focus) -->
@@ -303,21 +287,10 @@
           <h3 class="text-sm font-extrabold text-duo-amber flex items-center gap-2">
             <span>⚠️</span> Kotlin Gotchas to Recall
           </h3>
-          <span class="text-xs text-slate-400">Common no-compiler slips</span>
+          <span id="gotcha-focus-label" class="text-xs text-slate-400"></span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-300">
-          <div class="p-2.5 rounded-xl bg-[#131F24] border border-duo-border/70">
-            <span class="font-mono text-duo-blue font-semibold">IntArray(n)</span> — Capital <code class="text-white">I</code>; arrays/lists use <code class="text-white">.size</code>, Strings use <code class="text-white">.length</code>.
-          </div>
-          <div class="p-2.5 rounded-xl bg-[#131F24] border border-duo-border/70">
-            <span class="font-mono text-duo-blue font-semibold">var</span> vs <span class="font-mono text-duo-blue font-semibold">val</span> — Loop pointers &amp; running accumulators must be <code class="text-white">var</code>.
-          </div>
-          <div class="p-2.5 rounded-xl bg-[#131F24] border border-duo-border/70">
-            <span class="font-mono text-duo-blue font-semibold">map.getOrDefault(k, 0)</span> — Avoid unguarded <code class="text-white">map[k]</code> (<code class="text-white">Int?</code>) in math.
-          </div>
-          <div class="p-2.5 rounded-xl bg-[#131F24] border border-duo-border/70">
-            <span class="font-mono text-duo-blue font-semibold">indexOf('#', i)</span> &amp; <span class="font-mono text-duo-blue font-semibold">*=</span> — Search from pointer <code class="text-white">i</code>; don't overwrite prefix products.
-          </div>
+        <div id="kotlin-gotcha-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-300" aria-live="polite">
+          <!-- Rendered from current review focus and missed questions -->
         </div>
       </div>
     </section>
@@ -622,9 +595,64 @@
     function init() {
       updateGlobalStats();
       renderDecks();
+      configureInstallExperience();
+      registerServiceWorker();
       document.getElementById('quit-lesson-btn').addEventListener('click', () => {
         document.getElementById('exit-modal').classList.remove('hidden');
       });
+    }
+
+    let deferredInstallPrompt = null;
+
+    function configureInstallExperience() {
+      const installButton = document.getElementById('install-app-button');
+      const iosHint = document.getElementById('ios-install-hint');
+      const androidHint = document.getElementById('android-install-hint');
+      const isStandalone = navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches;
+      const userAgent = navigator.userAgent || '';
+      const isIOS = /iPhone|iPad|iPod/i.test(userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      if (!isStandalone && isIOS) iosHint.classList.remove('hidden');
+      if (!isStandalone && /Android/i.test(userAgent)) androidHint.classList.remove('hidden');
+
+      window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        installButton.classList.remove('hidden');
+        androidHint.classList.add('hidden');
+      });
+
+      installButton.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try {
+          await promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice.outcome !== 'accepted' && /Android/i.test(userAgent)) {
+            androidHint.classList.remove('hidden');
+          }
+        } catch (error) {
+          console.warn('Could not open the app install prompt.', error);
+          if (/Android/i.test(userAgent)) androidHint.classList.remove('hidden');
+        } finally {
+          installButton.classList.add('hidden');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        installButton.classList.add('hidden');
+        iosHint.classList.add('hidden');
+        androidHint.classList.add('hidden');
+      });
+    }
+
+    function registerServiceWorker() {
+      if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+      navigator.serviceWorker.register('./service-worker.js')
+        .catch(error => console.error('Could not register the offline app worker.', error));
     }
 
     function updateGlobalStats() {
@@ -727,6 +755,84 @@
       const upcoming = shuffleArray(pool.filter(q => reviewPriority(q) === 2))
         .sort((a, b) => state.reviewProgress[a.id].dueDate.localeCompare(state.reviewProgress[b.id].dueDate));
       return [...due, ...unseen, ...upcoming].slice(0, count);
+    }
+
+    const KOTLIN_GOTCHA_TIPS = [
+      { deck: 'arrays', code: 'IntArray(n)', prompt: 'Which property measures a String, and which measures an array or list?', answer: 'Strings use .length; arrays and lists use .size. Primitive arrays are constructed with IntArray(n).' },
+      { deck: 'arrays', code: 'val array = IntArray(n)', prompt: 'Can a val array still have its elements changed? Which declaration do changing counters need?', answer: 'Yes. val prevents reassigning the array variable, not mutating its elements. Use var when the variable itself changes, such as a counter or pointer.' },
+      { deck: 'arrays', code: 'map.getOrDefault(key, 0)', prompt: 'What can map[key] return when the key is absent, and how should a missing count be handled?', answer: 'map[key] is nullable. Use getOrDefault(key, 0) or an explicit fallback such as map[key] ?: 0 before arithmetic.' },
+      { deck: 'arrays', code: 'IntArray content', prompt: 'Do two IntArrays with equal contents make equivalent HashMap keys? What can you use instead?', answer: 'No. Arrays use reference equality as keys. Convert counts to a stable key, or compare array contents with contentEquals.' },
+      { deck: 'arrays', code: 'result[i] *= rightProduct', prompt: 'In the suffix pass, should you assign or multiply into result[i]? What is the starting product?', answer: 'Multiply into result[i] so you keep its prefix product. Start the running product at 1, the multiplicative identity.' },
+      { deck: 'twopointers', code: 'until vs downTo', prompt: 'Which range excludes its end, and which includes it? What edge case matters before using size - 1?', answer: 'until excludes its end; downTo includes it. Check for an empty collection before starting at size - 1.' },
+      { deck: 'twopointers', code: 'while (left < right)', prompt: 'When might a two-pointer loop use < versus <=, and what prevents an infinite loop?', answer: 'Use < when pointers must remain apart and <= when they may meet. Every loop branch must move at least one pointer.' },
+      { deck: 'twopointers', code: 'have / need', prompt: 'For target AABC, what do need[\'A\'] and have represent in Minimum Window Substring?', answer: 'need[\'A\'] is 2. have counts distinct required characters whose window counts meet their needs—not all window characters or total occurrences. When the window gains its second A, have increases once; if it later drops below two As, have decreases once.' },
+      { deck: 'twopointers', code: 'StringBuilder.append(...)', prompt: 'How should you build one string from many pieces inside a loop?', answer: 'Append each piece to a StringBuilder instead of repeatedly copying strings with +.' },
+      { deck: 'both', code: 'var vs val', prompt: 'Which declaration should be the default, and when is var needed?', answer: 'Use val by default. Use var only when the variable binding itself must change, such as a pointer or running total.' }
+    ];
+
+    function preferredDeck(scores, dayIndex) {
+      const highestScore = Math.max(...Object.values(scores));
+      if (highestScore <= 0) return null;
+      const tiedDecks = Object.keys(scores).filter(deck => scores[deck] === highestScore);
+      return tiedDecks[dayIndex % tiedDecks.length];
+    }
+
+    function getGotchaFocusDeck(dayIndex) {
+      const decks = { arrays: 0, twopointers: 0 };
+      for (const [id, item] of Object.entries(state.missedGotchas)) {
+        const question = DRILLS.find(drill => drill.id === id);
+        if (question && decks[question.deck] !== undefined) {
+          decks[question.deck] += Math.max(1, item.missCount || 1);
+        }
+      }
+
+      const missedFocus = preferredDeck(decks, dayIndex);
+      if (missedFocus) return { deck: missedFocus, source: 'missed' };
+
+      for (const question of DRILLS) {
+        if (reviewPriority(question) === 0) decks[question.deck] += 1;
+      }
+      const dueFocus = preferredDeck(decks, dayIndex);
+      if (dueFocus) return { deck: dueFocus, source: 'due' };
+
+      return { deck: dayIndex % 2 === 0 ? 'arrays' : 'twopointers', source: 'daily' };
+    }
+
+    function renderKotlinGotchas() {
+      const dayIndex = Math.floor(Date.now() / 86400000);
+      const focus = getGotchaFocusDeck(dayIndex);
+      const deckLabel = focus.deck === 'arrays' ? 'Arrays & Hashing' : 'Two Pointers & Sliding Window';
+      const missed = Object.values(state.missedGotchas)
+        .filter(item => DRILLS.some(question => question.id === item.id && question.deck === focus.deck))
+        .sort((a, b) => (b.missCount || 1) - (a.missCount || 1) ||
+          (b.lastMissedAt || '').localeCompare(a.lastMissedAt || ''))
+        .slice(0, 2)
+        .map(item => ({
+          code: `${item.problem} · Stage ${item.stage}`,
+          prompt: `What was the specific gotcha for ${item.problem}?`,
+          answer: item.gotchaNote
+        }));
+      const tips = KOTLIN_GOTCHA_TIPS.filter(tip => tip.deck === focus.deck || tip.deck === 'both');
+      const offset = dayIndex % tips.length;
+      const rotatedTips = [...tips.slice(offset), ...tips.slice(0, offset)];
+      const cards = [...missed, ...rotatedTips].slice(0, 4);
+      const focusLabel = focus.source === 'missed'
+        ? `Your missed questions · ${deckLabel}`
+        : focus.source === 'due'
+          ? `Due review focus · ${deckLabel}`
+          : `Daily rotation · ${deckLabel}`;
+
+      document.getElementById('gotcha-focus-label').textContent = focusLabel;
+      document.getElementById('kotlin-gotcha-cards').innerHTML = cards.map(card => `
+        <div class="p-2.5 rounded-xl bg-[#131F24] border border-duo-border/70">
+          <div class="font-mono text-duo-blue font-semibold">${escapeHtml(card.code)}</div>
+          <p class="mt-2"><span class="font-bold text-white">Recall:</span> ${escapeHtml(card.prompt)}</p>
+          <details class="mt-2">
+            <summary class="text-duo-blue font-bold cursor-pointer">Reveal answer</summary>
+            <p class="mt-1 text-slate-400">${escapeHtml(card.answer)}</p>
+          </details>
+        </div>
+      `).join('');
     }
 
     function selectStageOneQuestions(pool, count) {
@@ -927,6 +1033,7 @@
       }).join('');
 
       renderMissedQueuePanel();
+      renderKotlinGotchas();
     }
 
     // =========================================================================
