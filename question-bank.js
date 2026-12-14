@@ -333,9 +333,10 @@
         example: 'nums = [100, 4, 200, 1, 3, 2] → 4 (sequence [1, 2, 3, 4])',
         prompt: 'Chain the O(n) algorithm steps in exact execution order:',
         steps: [
-          'Insert all elements of `nums` into a `HashSet` for O(1) lookups',
+          'Initialize `val set = nums.toHashSet()` and `var maxLen = 0`',
           'Iterate through each unique `num` in the `HashSet`',
           'Check `if ((num - 1) !in set)` to confirm `num` is the start of a sequence',
+          'For each start, initialize `curr = num` and `streak = 1`',
           'Expand upward with `while ((curr + 1) in set)` incrementing `curr` and `streak`',
           'Update `maxLen = maxOf(maxLen, streak)`'
         ],
@@ -355,6 +356,7 @@
           'Count frequency of each number in a `HashMap<Int, Int>`',
           'Allocate `buckets = Array<MutableList<Int>>(nums.size + 1) { mutableListOf() }`',
           'Group each `(num, freq)` entry into `buckets[freq].add(num)`',
+          'Initialize `res = mutableListOf<Int>()`',
           'Sweep `freq` from `nums.size downTo 1`, collecting numbers until `res.size == k`'
         ],
         explanation: 'Sizing `buckets` to `nums.size + 1` prevents an out-of-bounds crash when every element in `nums` is identical (frequency == `nums.size`).'
@@ -918,11 +920,13 @@
         example: 'nums = [-1, 0, 1, 2, -1, -4] → [[-1, -1, 2], [-1, 0, 1]]',
         prompt: 'Chain the O(n²) 3Sum algorithm steps in exact execution order:',
         steps: [
-          'Sort `nums` in-place (`nums.sort()`) so duplicates sit adjacent',
-          'Loop `i` from `0` to `nums.size - 3`; skip if `i > 0 && nums[i] == nums[i - 1]`',
+          'Sort `nums` in-place (`nums.sort()`) and initialize `result = mutableListOf<List<Int>>()`',
+          'For each `i` in `0 until nums.size - 2`, skip if `i > 0 && nums[i] == nums[i - 1]`',
           'Initialize `var left = i + 1` and `var right = nums.size - 1`',
-          'Compare `sum = nums[i] + nums[left] + nums[right]` to `0` and move `left++` or `right--`',
-          'On `sum == 0`, add triplet, advance `left++`, and `while (left < right && nums[left] == nums[left - 1]) left++`'
+          'While `left < right`, compute `sum = nums[i] + nums[left] + nums[right]`',
+          'If `sum < 0`, increment `left`; if `sum > 0`, decrement `right`',
+          'If `sum == 0`, add the triplet, move both pointers inward, and skip adjacent duplicates on each side',
+          'After all anchors are processed, return the result triplets'
         ],
         explanation: 'Sorting unlocks O(n) two-pointer convergence per anchor `i` AND makes duplicate triplet skipping as simple as checking `nums[idx] == nums[idx - 1]`.'
       },
@@ -975,9 +979,9 @@
         example: 'nums = [2, 1, 5, 1, 3], k = 3 → 9',
         prompt: 'Chain the efficient fixed-window scan:',
         steps: [
-          'Sum the first k values to create the initial window',
-          'Set `maxSum` to the initial window sum',
-          'For each new right endpoint, add the entering value and subtract the value leaving the window',
+          'Compute `windowSum` from the first k values',
+          'Set `maxSum = windowSum`',
+          'For each `right` from `k` to the last index, update `windowSum += nums[right] - nums[right - k]`',
           'Update `maxSum` after each slide'
         ],
         explanation: 'Only two values change when a fixed-size window slides. Reusing the old sum makes the scan O(n) time and O(1) extra space.'
@@ -995,8 +999,8 @@
         steps: [
           'Initialize `slow` and `fast` at the list head',
           'While `fast` and `fast.next` exist, move `slow` one link and `fast` two links',
-          'After each move, compare node references; equality means a cycle',
-          'If `fast` reaches null, the list is acyclic'
+          'After each move, compare node references; if `slow === fast`, return `true`',
+          'If the loop ends because `fast` or `fast.next` is null, return `false`'
         ],
         explanation: 'The loop guard makes the two-step advance safe. Comparing references detects revisiting the same node even if different nodes contain equal values.'
       },
