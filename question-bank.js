@@ -118,7 +118,7 @@
         transfer: true,
         problem: 'Transfer Check: Find a Complement',
         pattern: 'Hash Lookup · One Pass',
-        goal: 'Find whether an unsorted input contains two distinct values that add to a target, without sorting first.',
+        goal: 'Find whether two elements at distinct indices in an unsorted input add to a target, without sorting first.',
         example: 'target = 10; after seeing 4, a later 6 completes the pair.',
         prompt: 'What should you remember while scanning so each new value can be checked against its needed complement?',
         options: [
@@ -415,6 +415,44 @@
         ],
         explanation: 'The canonical key makes anagrams equal by value while the map accumulates the original strings. Sorting each word costs O(k log k); a fixed-alphabet count key can be O(k) when the input alphabet is constrained.'
       },
+      {
+        id: 'ah-s2-6',
+        deck: 'arrays',
+        stage: 2,
+        type: 'chain',
+        problem: 'Valid Anagram',
+        pattern: 'Frequency Array · O(n)',
+        goal: 'Given two lowercase ASCII strings, determine whether they contain the same characters with the same frequencies.',
+        example: 's = "anagram", t = "nagaram" → true',
+        prompt: 'Chain the frequency-array check in execution order:',
+        steps: [
+          'If `s.length != t.length`, return `false`; otherwise create `freq = IntArray(26)`',
+          'For each character `c` in `s`, increment `freq[c - \'a\']`',
+          'For each character `c` in `t`, decrement `freq[c - \'a\']`',
+          'If any frequency is nonzero, return `false`',
+          'Return `true` when all counts balance'
+        ],
+        explanation: 'The lowercase ASCII constraint maps each character to one of 26 slots. Equal-length strings are anagrams exactly when each slot returns to zero after adding counts for `s` and subtracting counts for `t`.'
+      },
+      {
+        id: 'ah-s2-7',
+        deck: 'arrays',
+        stage: 2,
+        type: 'chain',
+        problem: 'Two Sum',
+        pattern: 'HashMap Complement Lookup · O(n)',
+        goal: 'Return the indices of two elements at distinct positions in an unsorted array that add to `target`.',
+        example: 'nums = [2, 7, 11, 15], target = 9 → [0, 1]',
+        prompt: 'Chain the one-pass complement lookup, ensuring an element cannot pair with itself:',
+        steps: [
+          'Initialize a map from seen values to their indices',
+          'For each index `i`, compute `complement = target - nums[i]`',
+          'If `complement` is already in the map, return its stored index and `i`',
+          'Otherwise store `nums[i]` with index `i`',
+          'If the scan ends without a match, return an empty `IntArray`'
+        ],
+        explanation: 'Look up the complement before storing the current value so the same array position cannot be used twice. The map also retains the earlier index needed for the result.'
+      },
 
       // --- Stage 3: Type Cold Syntax (Hard / No-Compiler Boss) ---
       {
@@ -524,6 +562,84 @@
         ],
         hint: 'Use `getOrPut` with a mutable-list default, then call `.add(str)`.',
         explanation: '`getOrPut` returns the existing list or stores a new one, so `.add(str)` works for both the first and later members of a group.'
+      },
+      {
+        id: 'ah-s3-8',
+        deck: 'arrays',
+        stage: 3,
+        type: 'syntax',
+        problem: 'Valid Anagram',
+        pattern: 'Character-to-Frequency Index',
+        goal: 'Increment the frequency slot for lowercase character `c` in a 26-element array.',
+        example: "c = 'b' → update slot 1",
+        prompt: 'Type the Kotlin expression that maps `c` to its zero-based alphabet index and increments that count:',
+        codeTemplate: 'val freq = IntArray(26)\n___',
+        answers: ["freq[c - 'a']++"],
+        hint: 'Subtract the character code for lowercase `a` to map `a` to index 0.',
+        explanation: 'For lowercase ASCII, `c - \'a\'` produces an index from 0 through 25, so the frequency array can be updated directly.'
+      },
+      {
+        id: 'ah-s3-9',
+        deck: 'arrays',
+        stage: 3,
+        type: 'syntax',
+        problem: 'Product of Array Except Self',
+        pattern: 'Prefix Product Write',
+        goal: 'Store the product of values strictly before index `i` in the output array.',
+        example: 'At `i = 2`, store `nums[0] * nums[1]`, not a product including `nums[2]`.',
+        prompt: 'Type the forward-pass assignment before multiplying `leftProd` by `nums[i]`:',
+        codeTemplate: 'var leftProd = 1\nfor (i in nums.indices) {\n    ___\n    leftProd *= nums[i]\n}',
+        answers: ['result[i] = leftProd'],
+        hint: 'Write the current product first; update it with `nums[i]` only afterward.',
+        explanation: 'The assignment must happen before `leftProd *= nums[i]` so the result excludes the value at the current index.'
+      },
+      {
+        id: 'ah-s3-10',
+        deck: 'arrays',
+        stage: 3,
+        type: 'syntax',
+        problem: 'Count Subarrays With Sum K',
+        pattern: 'Prefix Frequency Update',
+        goal: 'Record that the current prefix total has appeared one more time.',
+        example: 'freq[4] = 2, prefix = 4 → freq[4] becomes 3',
+        prompt: 'Type the Kotlin map update that initializes a missing prefix count to zero:',
+        codeTemplate: 'freq[prefix] = ___',
+        answers: ['freq.getOrDefault(prefix, 0) + 1'],
+        hint: 'Read the old count with a zero default, then add one.',
+        explanation: 'The current prefix must be recorded after querying `prefix - k`; `getOrDefault` handles the first occurrence without nullable arithmetic.'
+      },
+      {
+        id: 'ah-s3-11',
+        deck: 'arrays',
+        stage: 3,
+        type: 'syntax',
+        problem: 'Longest Consecutive Sequence',
+        pattern: 'Sequence Start Check',
+        goal: 'Recognize that `num` starts a run only when its predecessor is absent from `set`.',
+        example: 'set = {1, 2, 3}; only 1 is a start',
+        prompt: 'Type the Kotlin condition that skips values which have a predecessor:',
+        codeTemplate: 'for (num in set) {\n    if (___) {\n        // count this run\n    }\n}',
+        answers: ['num - 1 !in set'],
+        hint: 'Kotlin supports the negated membership operator `!in`.',
+        explanation: 'Starting a scan only at values whose predecessor is absent prevents repeatedly walking the same consecutive run.'
+      },
+      {
+        id: 'ah-s3-12',
+        deck: 'arrays',
+        stage: 3,
+        type: 'syntax',
+        problem: 'Group Anagrams With a Canonical Key',
+        pattern: 'Sorted-Character Key',
+        goal: 'Create a stable string key by sorting the characters in `str`.',
+        example: '"car" and "arc" both produce "acr"',
+        prompt: 'Type a Kotlin expression that sorts the characters and joins them into a string:',
+        codeTemplate: 'val key = ___',
+        answers: [
+          'str.toCharArray().sorted().joinToString("")',
+          'str.toList().sorted().joinToString("")'
+        ],
+        hint: 'Sort the characters, then join them with an empty separator.',
+        explanation: 'Sorting gives anagrams the same immutable, value-based key, unlike using a newly allocated array directly as a map key.'
       },
 
       // =======================================================================
@@ -699,7 +815,7 @@
         transfer: true,
         problem: 'Transfer Check: Pair Search Strategy',
         pattern: 'Hash Lookup vs. Two Pointers',
-        goal: 'Find two values that sum to a target; choose based on input order, space, and required output.',
+        goal: 'Find two elements at distinct indices that sum to a target; choose based on input order, space, and required output.',
         example: 'The same pair-sum goal can call for different strategies under different constraints.',
         prompt: 'Which approach best fits the stated input and output requirements?',
         options: [
@@ -715,7 +831,7 @@
             variantKey: 'unsorted-existence',
             problem: 'Pair Search: Unsorted, Existence Only',
             pattern: 'HashSet Complement Lookup',
-            goal: 'Determine whether any two distinct values in an unsorted array sum to a target in one pass.',
+            goal: 'Determine whether any two elements at distinct indices in an unsorted array sum to a target in one pass.',
             example: 'nums = [8, 3, 5, 1], target = 9',
             prompt: 'Which approach checks each value against the complement it needs?',
             options: [
@@ -731,7 +847,7 @@
             variantKey: 'sorted-constant-space',
             problem: 'Pair Search: Sorted, Constant Extra Space',
             pattern: 'Converging Two Pointers',
-            goal: 'Find a pair summing to a target in an already sorted array, using O(1) extra space.',
+            goal: 'Find two elements at distinct indices that sum to a target in an already sorted array, using O(1) extra space.',
             example: 'nums = [1, 3, 4, 6, 8], target = 10',
             prompt: 'Which approach uses sorted order to adjust the sum without extra storage?',
             options: [
@@ -747,7 +863,7 @@
             variantKey: 'unsorted-indices',
             problem: 'Pair Search: Return Original Indices',
             pattern: 'HashMap Complement-to-Index',
-            goal: 'Find two values summing to a target in an unsorted array and return their original indices in one pass.',
+            goal: 'Find two elements at distinct indices that sum to a target in an unsorted array and return their original indices in one pass.',
             example: 'nums = [8, 3, 5, 1], target = 9 -> indices [0, 3]',
             prompt: 'What should the scan store so it can return the earlier value’s position?',
             options: [
@@ -1004,6 +1120,24 @@
         ],
         explanation: 'The loop guard makes the two-step advance safe. Comparing references detects revisiting the same node even if different nodes contain equal values.'
       },
+      {
+        id: 'tp-s2-6',
+        deck: 'twopointers',
+        stage: 2,
+        type: 'chain',
+        problem: 'Container With Most Water',
+        pattern: 'Greedy Converging Pointers · O(n)',
+        goal: 'Given vertical lines at array indices with one unit between neighbors, find the maximum water area.',
+        example: 'height = [1, 8, 6, 2, 5, 4, 8, 3, 7] → 49',
+        prompt: 'Chain the two-pointer scan, including why the shorter line moves:',
+        steps: [
+          'Initialize `var left = 0`, `var right = height.lastIndex`, and `var maxArea = 0`',
+          'While `left < right`, compute `minOf(height[left], height[right]) * (right - left)` and update `maxArea`',
+          'Move the pointer at the shorter line inward; when heights are equal, either pointer may move',
+          'Return `maxArea` after the pointers meet'
+        ],
+        explanation: 'The shorter line limits the area. Moving the taller line cannot raise that limiting height, while the width shrinks, so only moving a shorter boundary can lead to a better area.'
+      },
 
       // --- Stage 3: Type Cold Syntax (Hard / No-Compiler Boss) ---
       {
@@ -1098,6 +1232,96 @@
         answers: ['nums[write++] = nums[read]', 'nums[write] = nums[read]; write++'],
         hint: 'Write at the boundary of the unique prefix, then move the boundary forward.',
         explanation: 'The write pointer marks the next free slot in the unique prefix. Since the input is sorted, comparing with `nums[write - 1]` is enough to detect a new value.'
+      },
+      {
+        id: 'tp-s3-7',
+        deck: 'twopointers',
+        stage: 3,
+        type: 'syntax',
+        problem: 'Minimum Window Substring',
+        pattern: 'Window Frequency Increment',
+        goal: 'Add the new right-side character to the current window frequency map.',
+        example: 'have[c] = 2 before adding c → have[c] becomes 3',
+        prompt: 'Type the null-safe map update for the newly added character:',
+        codeTemplate: 'val c = s[right]\n___\nif (c in need && have[c] == need[c]) formed++',
+        answers: ['have[c] = have.getOrDefault(c, 0) + 1'],
+        hint: 'Read the old count with a zero default, then increment it.',
+        explanation: 'After updating the count, `formed` increases only when a required character reaches its needed frequency for the first time.'
+      },
+      {
+        id: 'tp-s3-8',
+        deck: 'twopointers',
+        stage: 3,
+        type: 'syntax',
+        problem: 'Minimum Window Substring',
+        pattern: 'Window Validity Before Shrinking',
+        goal: 'Detect whether removing `s[left]` will make a required character fall below its needed count.',
+        example: 'need[A] = 2, have[A] = 2 → removing A makes the window invalid',
+        prompt: 'Type the condition that decrements `formed` before the left character is removed:',
+        codeTemplate: 'val c = s[left]\n___\nhave[c] = have.getOrDefault(c, 0) - 1\nleft++',
+        answers: ['if (c in need && have.getOrDefault(c, 0) == need.getValue(c)) formed--'],
+        hint: 'Check the count before subtracting; only the last required copy breaks validity.',
+        explanation: 'When the current count exactly meets the requirement, removing one copy drops that character below its target. Extra copies can be removed without changing `formed`.'
+      },
+      {
+        id: 'tp-s3-9',
+        deck: 'twopointers',
+        stage: 3,
+        type: 'syntax',
+        problem: 'Longest Substring Without Repeating Characters',
+        pattern: 'Duplicate Removal From a Set',
+        goal: 'Remove the leftmost character from `seen` while shrinking a window that contains a duplicate.',
+        example: 's = "abca", right = 3 → remove "a" at the left before adding the new "a"',
+        prompt: 'Type the set update inside the duplicate-shrinking loop:',
+        codeTemplate: 'while (s[right] in seen) {\n    ___\n    left++\n}',
+        answers: ['seen.remove(s[left])'],
+        hint: 'Remove the character at the current left boundary before advancing it.',
+        explanation: 'The loop may need to remove multiple characters until the repeated right-side character is no longer in the window.'
+      },
+      {
+        id: 'tp-s3-10',
+        deck: 'twopointers',
+        stage: 3,
+        type: 'syntax',
+        problem: '3Sum',
+        pattern: 'Sorted Sum Direction',
+        goal: 'Move the pointer that can bring a nonzero three-value sum closer to zero.',
+        example: 'After sorting, a negative sum needs a larger value; a positive sum needs a smaller one.',
+        prompt: 'Complete the pointer update for the positive-sum branch:',
+        codeTemplate: 'if (sum < 0) left++ else if (sum > 0) ___',
+        answers: ['right--'],
+        hint: 'The right side holds the largest remaining value in the sorted range.',
+        explanation: 'When the sum is too large, move the right pointer left to try a smaller value. The zero-sum case is handled separately by recording a triplet and skipping duplicates.'
+      },
+      {
+        id: 'tp-s3-11',
+        deck: 'twopointers',
+        stage: 3,
+        type: 'syntax',
+        problem: '3Sum',
+        pattern: 'Skip Duplicate Values',
+        goal: 'After recording a triplet and advancing `left`, skip repeated values so the same triplet is not added again.',
+        example: 'nums = [-1, -1, 0, 1, 1]; after using left value -1, skip its adjacent duplicate',
+        prompt: 'Type the duplicate condition used while advancing `left`:',
+        codeTemplate: 'left++\nwhile (left < right && ___) left++',
+        answers: ['nums[left] == nums[left - 1]'],
+        hint: 'The sorted array places duplicate values next to the value just used.',
+        explanation: 'The `left < right` guard prevents crossing the pointers, and comparing against `left - 1` skips the value already used in the triplet.'
+      },
+      {
+        id: 'tp-s3-12',
+        deck: 'twopointers',
+        stage: 3,
+        type: 'syntax',
+        problem: 'Valid Palindrome',
+        pattern: 'Skip Non-Alphanumeric Characters',
+        goal: 'Advance `left` over punctuation and spaces before comparing characters.',
+        example: 's = "a,b"; if left points to the comma, skip it',
+        prompt: 'Complete the Kotlin condition that skips a non-alphanumeric character:',
+        codeTemplate: 'while (left < right && ___) left++',
+        answers: ['!s[left].isLetterOrDigit()'],
+        hint: 'Use Kotlin’s `Char.isLetterOrDigit()` and negate the result.',
+        explanation: 'The boundary check keeps the pointer in range, and `isLetterOrDigit()` matches the problem definition for characters to compare.'
       }
     ];
 
