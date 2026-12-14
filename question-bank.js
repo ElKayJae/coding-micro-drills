@@ -951,16 +951,18 @@
         type: 'chain',
         problem: 'Minimum Window Substring',
         pattern: 'Expand-Contract Sliding Window · O(|S| + |T|)',
-        goal: 'Find the shortest substring in `s` covering all character counts of `t` in linear time.',
+        goal: 'Find the shortest substring in `s` covering all character counts of `t`; return an empty string if no such substring exists.',
         example: 's = "ADOBECODEBANC", t = "ABC" → "BANC"',
-        prompt: 'Chain the 4 core phases of Minimum Window Substring:',
+        prompt: 'Chain the full Minimum Window Substring algorithm, including setup and returning the result:',
         steps: [
-          'Build `need` frequency map from `t` and set `required = need.size` (unique required chars)',
-          'Expand `right` across `s.indices`, incrementing `have[c]` and `formed` when `have[c] == need[c]`',
-          'While `formed == required`, record best window `(minLen, bestLeft)` if `right - left + 1 < minLen`',
-          'Inside the `while` loop, decrement `have[s[left]]`; if that required character now falls below `need[s[left]]`, decrement `formed`; then increment `left`'
+          'Build the `need` frequency map by counting each character in `t`; set `required = need.size`',
+          'Initialize an empty `have` frequency map, `formed = 0`, `left = 0`, `minLen = Int.MAX_VALUE`, and `bestStart = -1`',
+          'For each `right` in `s.indices`, let `c = s[right]` and increment `have[c]` with `have.getOrDefault(c, 0) + 1`; if `c` is needed and its count reaches `need[c]`, increment `formed`',
+          'While `formed == required`, record the current window if `right - left + 1 < minLen`, updating `minLen` and `bestStart`',
+          'Let `c = s[left]`; before removing it, if `c` is needed and `have[c] == need[c]`, decrement `formed`; then decrement `have[c]` and increment `left`',
+          'After the scan, return `""` if `bestStart == -1`; otherwise return `s.substring(bestStart, bestStart + minLen)`'
         ],
-        explanation: 'Tracking `formed == required` turns window validity checks from O(26) map scans into O(1) integer comparisons.'
+        explanation: '`have` starts as an empty frequency map, so every count is incremented from 0. `formed` tracks how many distinct required characters have reached their needed counts. When shrinking the window, check the count before decrementing it; losing a required copy makes the window invalid. Each boundary only moves forward, so the scan is linear.'
       },
       {
         id: 'tp-s2-4',
