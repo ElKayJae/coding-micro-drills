@@ -10,6 +10,8 @@ A no-build static practice app for Kotlin interview patterns inspired by Blind 7
 
 Open `index.html` in a browser. Keep `question-bank.js` alongside it.
 
+Quick sessions link two concepts across pattern choice, algorithm steps, and Kotlin syntax. Questions you answer correctly return at increasing intervals; missed questions return the next day and can also be practiced from the Missed / Gotchas queue. Progress is stored in this browser.
+
 The app loads Tailwind CSS and Google Fonts from CDNs, so those styles require an internet connection.
 
 ## Deployment

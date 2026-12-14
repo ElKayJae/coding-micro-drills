@@ -209,7 +209,7 @@
           </div>
           <h2 class="text-lg sm:text-xl font-extrabold text-white">6-Card Cold-Recall Sprint</h2>
           <p class="text-sm text-slate-300 leading-relaxed">
-            Mixes pattern transfer, edge-case and complexity checks, algorithm blueprints, and cold no-compiler Kotlin typing.
+            Practice two linked concepts: choose a strategy, rebuild its steps, then type a key Kotlin expression. Due reviews return sooner.
           </p>
         </div>
         <button onclick="startDeck('warmup')" class="btn-3d btn-green shrink-0 px-5 py-3 rounded-2xl font-extrabold text-sm uppercase tracking-wide cursor-pointer">
@@ -247,7 +247,7 @@
       <div class="rounded-2xl bg-duo-card/80 border border-duo-border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div class="text-xs font-extrabold uppercase tracking-wider text-duo-green">Topic Session</div>
-          <p class="text-xs text-slate-400 mt-0.5">Quick gives you six mixed cards. Full Topic reviews every card in the selected path. Transfer cards may change constraints—and the best strategy—between sessions.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Quick gives you six linked cards: two concepts, each practiced as choose → chain → type. Due concepts come back sooner; Full Topic reviews every card.</p>
         </div>
         <div class="flex flex-wrap gap-1.5" id="session-size-selector">
           <button type="button" onclick="setSessionSize('quick')" data-size="quick"
@@ -510,11 +510,48 @@
       localStorage.setItem('kdrill_missed_gotchas', JSON.stringify(mapObj));
     }
 
+    function loadReviewProgress() {
+      try {
+        const raw = localStorage.getItem('kdrill_review_progress');
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new Error('Review schedule must be an object');
+        }
+
+        const valid = {};
+        let discarded = 0;
+        for (const [id, progress] of Object.entries(parsed)) {
+          if (
+            progress &&
+            Number.isInteger(progress.correctStreak) &&
+            progress.correctStreak >= 0 &&
+            Number.isInteger(progress.intervalDays) &&
+            progress.intervalDays >= 1 &&
+            /^\d{4}-\d{2}-\d{2}$/.test(progress.dueDate) &&
+            Number.isInteger(progress.reviews) &&
+            progress.reviews >= 1 &&
+            ['correct', 'incorrect'].includes(progress.lastResult)
+          ) {
+            valid[id] = progress;
+          } else {
+            discarded++;
+          }
+        }
+        if (discarded) console.warn(`Discarded ${discarded} invalid review schedule entr${discarded === 1 ? 'y' : 'ies'}.`);
+        return valid;
+      } catch (error) {
+        console.warn('Could not load review schedule; starting a fresh one.', error);
+        return {};
+      }
+    }
+
     const state = {
       xp: parseInt(localStorage.getItem('kdrill_xp') || '0', 10),
       streak: Math.max(0, parseInt(localStorage.getItem('kdrill_streak') || '0', 10) || 0),
       completedDecks: JSON.parse(localStorage.getItem('kdrill_completed') || '{}'),
       missedGotchas: loadMissedGotchas(), // { [drillId]: { id, problem, stage, pattern, prompt, gotchaNote, missCount, lastMissedAt } }
+      reviewProgress: loadReviewProgress(),
       stageFilter: 'ramp', // 'ramp' (1 -> 2 -> 3) | 1 | 2 | 3
       currentDeckId: null,
       questions: [],
@@ -602,6 +639,42 @@
       return `${year}-${month}-${day}`;
     }
 
+    const REVIEW_INTERVAL_DAYS = [1, 3, 7, 14, 30];
+
+    function dateKeyAfterDays(days) {
+      const due = new Date();
+      due.setDate(due.getDate() + days);
+      return localDateKey(due);
+    }
+
+    function updateReviewProgress(drillId, isCorrect) {
+      const previous = state.reviewProgress[drillId] || { correctStreak: 0, reviews: 0 };
+      const today = localDateKey(new Date());
+      if (isCorrect && previous.dueDate && previous.dueDate > today) {
+        state.reviewProgress[drillId] = {
+          ...previous,
+          reviews: previous.reviews + 1,
+          lastResult: 'correct'
+        };
+        localStorage.setItem('kdrill_review_progress', JSON.stringify(state.reviewProgress));
+        return;
+      }
+
+      const correctStreak = isCorrect ? previous.correctStreak + 1 : 0;
+      const intervalDays = isCorrect
+        ? REVIEW_INTERVAL_DAYS[Math.min(correctStreak - 1, REVIEW_INTERVAL_DAYS.length - 1)]
+        : 1;
+
+      state.reviewProgress[drillId] = {
+        correctStreak,
+        intervalDays,
+        dueDate: dateKeyAfterDays(intervalDays),
+        reviews: previous.reviews + 1,
+        lastResult: isCorrect ? 'correct' : 'incorrect'
+      };
+      localStorage.setItem('kdrill_review_progress', JSON.stringify(state.reviewProgress));
+    }
+
     function recordPracticeDay() {
       const now = new Date();
       const today = localDateKey(now);
@@ -641,13 +714,75 @@
       renderDecks();
     }
 
+    function reviewPriority(question) {
+      const progress = state.reviewProgress[question.id];
+      if (!progress || !progress.dueDate) return 1;
+      return progress.dueDate <= localDateKey(new Date()) ? 0 : 2;
+    }
+
+    function selectScheduledQuestions(pool, count) {
+      if (count <= 0) return [];
+      const due = shuffleArray(pool.filter(q => reviewPriority(q) === 0));
+      const unseen = shuffleArray(pool.filter(q => reviewPriority(q) === 1));
+      const upcoming = shuffleArray(pool.filter(q => reviewPriority(q) === 2))
+        .sort((a, b) => state.reviewProgress[a.id].dueDate.localeCompare(state.reviewProgress[b.id].dueDate));
+      return [...due, ...unseen, ...upcoming].slice(0, count);
+    }
+
     function selectStageOneQuestions(pool, count) {
       if (count <= 0) return [];
-      const transfer = shuffleArray(pool.filter(q => q.transfer)).slice(0, 1);
-      const spots = shuffleArray(pool.filter(q => !q.transfer)).slice(0, count - transfer.length);
-      const extraTransfer = shuffleArray(pool.filter(q => q.transfer && !transfer.includes(q)))
-        .slice(0, count - transfer.length - spots.length);
+      const transfer = selectScheduledQuestions(pool.filter(q => q.transfer), Math.min(1, count));
+      const transferIds = new Set(transfer.map(q => q.id));
+      const spots = selectScheduledQuestions(pool.filter(q => !q.transfer), count - transfer.length);
+      const spotIds = new Set(spots.map(q => q.id));
+      const extraTransfer = selectScheduledQuestions(
+        pool.filter(q => q.transfer && !transferIds.has(q.id) && !spotIds.has(q.id)),
+        count - transfer.length - spots.length
+      );
       return shuffleArray([...transfer, ...spots, ...extraTransfer]);
+    }
+
+    function buildLessonCandidate(path) {
+      const questions = path.stages.map((options, stageIndex) => {
+        const candidates = options.map(option => {
+          const question = DRILLS.find(q => q.id === option.id);
+          if (!question || question.stage !== stageIndex + 1 || question.deck !== path.deck) {
+            throw new Error(`Invalid lesson path configuration: ${path.id}`);
+          }
+          return {
+            ...question,
+            _lessonId: path.id,
+            _preferredVariantKey: option.variantKey
+          };
+        });
+        return selectScheduledQuestions(candidates, 1)[0];
+      });
+
+      const priorities = questions.map(reviewPriority);
+      const progress = questions.map(q => state.reviewProgress[q.id]).filter(Boolean);
+      const priority = priorities.includes(0) ? 0 : priorities.includes(1) ? 1 : 2;
+      const dueDate = progress.map(item => item.dueDate).sort()[0] || '9999-12-31';
+      return { path, questions, priority, dueDate };
+    }
+
+    function selectLessonCandidates(deckId, count) {
+      const candidates = shuffleArray(LESSON_PATHS.filter(path => path.deck === deckId))
+        .map(buildLessonCandidate);
+      const due = candidates.filter(candidate => candidate.priority === 0);
+      const fresh = candidates.filter(candidate => candidate.priority === 1);
+      const selected = [];
+
+      if (due.length) selected.push(due.shift());
+      if (fresh.length && selected.length < count) selected.push(fresh.shift());
+
+      const remaining = [...due, ...fresh, ...candidates.filter(candidate => candidate.priority === 2)]
+        .sort((a, b) => a.priority - b.priority || a.dueDate.localeCompare(b.dueDate));
+      selected.push(...remaining.slice(0, count - selected.length));
+      return selected;
+    }
+
+    function interleaveLessonCandidates(candidates) {
+      return [0, 1, 2].flatMap(stageIndex => candidates.map(candidate => candidate.questions[stageIndex]));
     }
 
     function getFilteredDeckQuestions(deckId) {
@@ -665,30 +800,26 @@
 
       if (deckId === 'warmup') {
         if (state.stageFilter === 'ramp') {
-          const s1 = selectStageOneQuestions(DRILLS.filter(d => d.stage === 1), 2);
-          const s2 = shuffleArray(DRILLS.filter(d => d.stage === 2)).slice(0, 2);
-          const s3 = shuffleArray(DRILLS.filter(d => d.stage === 3)).slice(0, 2);
-          return [...s1, ...s2, ...s3];
+          return interleaveLessonCandidates([
+            ...selectLessonCandidates('arrays', 1),
+            ...selectLessonCandidates('twopointers', 1)
+          ]);
         }
-        if (state.stageFilter === 1) {
-          return selectStageOneQuestions(DRILLS.filter(d => d.stage === 1), 6);
-        }
-        return shuffleArray(DRILLS.filter(d => d.stage === state.stageFilter)).slice(0, 6);
+        const stagePool = DRILLS.filter(d => d.stage === state.stageFilter);
+        if (state.stageFilter === 1) return selectStageOneQuestions(stagePool, 6);
+        return state.sessionSize === 'quick'
+          ? selectScheduledQuestions(stagePool, 6)
+          : shuffleArray(stagePool);
       }
 
       const pool = DRILLS.filter(d => d.deck === deckId);
       if (state.stageFilter === 'ramp') {
-        // Keep the learning ramp but sample it into a short session unless full review is chosen.
+        if (state.sessionSize === 'quick') {
+          return interleaveLessonCandidates(selectLessonCandidates(deckId, 2));
+        }
         const s1 = shuffleArray(pool.filter(d => d.stage === 1));
         const s2 = shuffleArray(pool.filter(d => d.stage === 2));
         const s3 = shuffleArray(pool.filter(d => d.stage === 3));
-        if (state.sessionSize === 'quick') {
-          return [
-            ...selectStageOneQuestions(s1, 2),
-            ...s2.slice(0, 2),
-            ...s3.slice(0, 2)
-          ];
-        }
         return [...s1, ...s2, ...s3];
       }
 
@@ -696,7 +827,7 @@
       if (state.sessionSize === 'quick') {
         return state.stageFilter === 1
           ? selectStageOneQuestions(stagePool, 6)
-          : shuffleArray(stagePool).slice(0, 6);
+          : selectScheduledQuestions(stagePool, 6);
       }
       return shuffleArray(stagePool);
     }
@@ -811,10 +942,13 @@
     }
 
     function prepareQuestion(question) {
-      const { variants, ...baseQuestion } = question;
+      const { variants, _preferredVariantKey, ...baseQuestion } = question;
       if (!variants || variants.length === 0) return baseQuestion;
 
-      const variant = variants[Math.floor(Math.random() * variants.length)];
+      const variant = _preferredVariantKey
+        ? variants.find(item => item.variantKey === _preferredVariantKey)
+        : variants[Math.floor(Math.random() * variants.length)];
+      if (!variant) throw new Error(`Unknown variant for question ${question.id}`);
       return { ...baseQuestion, ...variant };
     }
 
@@ -1233,6 +1367,8 @@
           state.chainSelected.every((val, idx) => val === idx);
         correctAnswerDisplay = q.steps.map((s, i) => `${i + 1}. ${s}`).join(' → ');
       }
+
+      if (!q._isRetry) updateReviewProgress(q.id, Boolean(isCorrect));
 
       state.phase = 'feedback';
       document.getElementById('ctx-pattern-badge').classList.remove('hidden');

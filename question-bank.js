@@ -320,6 +320,26 @@
         correctIndex: 0,
         explanation: 'HashSet insertion and lookup take expected O(1). The outer scan visits each distinct value, and each sequence is expanded only from its start, so the total while-loop work across the scan is O(n), not O(n²). The set stores up to n values, using O(n) extra space.'
       },
+      {
+        id: 'ah-s1-14',
+        deck: 'arrays',
+        stage: 1,
+        type: 'mcq',
+        transfer: true,
+        problem: 'Encode and Decode Strings',
+        pattern: 'Length-Prefix Framing',
+        goal: 'Serialize strings so decoding can recover each exact value even when a value contains the delimiter character.',
+        example: '["neet", "co#de"] → "4#neet5#co#de"',
+        prompt: 'Which framing rule lets the decoder safely handle `#` inside a string?',
+        options: [
+          'Write each string length, a delimiter, then exactly that many characters',
+          'Split the encoded text at every `#` and treat each piece as a string',
+          'Assume `#` never appears inside an original string',
+          'Append the total number of strings only at the end'
+        ],
+        correctIndex: 0,
+        explanation: 'The length tells the decoder exactly how many payload characters to read, so delimiter characters inside a string are ordinary data rather than boundaries.'
+      },
 
       // --- Stage 2: Chain the Blueprint (Medium) ---
       {
@@ -452,6 +472,26 @@
           'If the scan ends without a match, return an empty `IntArray`'
         ],
         explanation: 'Look up the complement before storing the current value so the same array position cannot be used twice. The map also retains the earlier index needed for the result.'
+      },
+      {
+        id: 'ah-s2-8',
+        deck: 'arrays',
+        stage: 2,
+        type: 'chain',
+        problem: 'Encode and Decode Strings',
+        pattern: 'Length-Prefix Framing · O(n)',
+        goal: 'Decode a payload where each string is stored as its length, a `#`, then exactly that many characters.',
+        example: '"4#neet5#co#de" → ["neet", "co#de"]',
+        prompt: 'Order the decoder steps so payload delimiters are not mistaken for string boundaries:',
+        steps: [
+          'Initialize an empty result list and `i = 0`',
+          'While `i < str.length`, find the next `#` starting from `i`',
+          'Parse the length from `str.substring(i, hashIdx)`',
+          'Read exactly `len` characters after `#` and append that word to the result',
+          'Advance `i` to `hashIdx + 1 + len`',
+          'Return the decoded list after the scan'
+        ],
+        explanation: 'The cursor advances by the delimiter plus the declared payload length. Searching for the next separator only begins at the next length header, so `#` characters inside the payload are harmless.'
       },
 
       // --- Stage 3: Type Cold Syntax (Hard / No-Compiler Boss) ---
@@ -640,6 +680,21 @@
         ],
         hint: 'Sort the characters, then join them with an empty separator.',
         explanation: 'Sorting gives anagrams the same immutable, value-based key, unlike using a newly allocated array directly as a map key.'
+      },
+      {
+        id: 'ah-s3-13',
+        deck: 'arrays',
+        stage: 3,
+        type: 'syntax',
+        problem: 'Two Sum',
+        pattern: 'Complement-to-Index Lookup',
+        goal: 'Return the earlier index and current index when the needed complement has already been seen.',
+        example: 'target = 9, current value = 7, seen[2] = 0 → return [0, 1]',
+        prompt: 'Type the Kotlin condition and return that checks the complement before storing the current value:',
+        codeTemplate: 'val complement = target - nums[i]\n___',
+        answers: ['if (complement in seen) return intArrayOf(seen.getValue(complement), i)'],
+        hint: 'Check map membership first, then retrieve the stored index with `getValue`.',
+        explanation: 'Looking up before insertion guarantees the two returned indices are distinct. The map stores each earlier value with its original index.'
       },
 
       // =======================================================================
@@ -1023,6 +1078,26 @@
         correctIndex: 0,
         explanation: 'Building the required counts scans t once. Across the window scan, right advances at most |s| times and left also advances at most |s| times, so expected time is O(|s| + |t|). The character-count maps use O(|s| + |t|) space in the general case.'
       },
+      {
+        id: 'tp-s1-14',
+        deck: 'twopointers',
+        stage: 1,
+        type: 'mcq',
+        transfer: true,
+        problem: '3Sum',
+        pattern: 'Sort + Anchor + Two Pointers',
+        goal: 'Find all unique triplets at distinct indices that sum to zero.',
+        example: 'nums = [-1, 0, 1, 2, -1, -4] → [[-1, -1, 2], [-1, 0, 1]]',
+        prompt: 'After sorting, which strategy finds the triplets without repeating the same value combination?',
+        options: [
+          'Fix one value, scan the remainder with converging pointers, and skip adjacent duplicates',
+          'Use a sliding window that expands until its sum reaches zero',
+          'Use a HashSet of individual values and return the first three found',
+          'Sort each possible triplet and compare it with every previous triplet'
+        ],
+        correctIndex: 0,
+        explanation: 'Sorting makes the two-pointer sum directional and places duplicates together. Skipping repeated anchors and pointer values prevents duplicate triplets while keeping the main scan O(n²).'
+      },
 
       // --- Stage 2: Chain the Blueprint (Medium) ---
       {
@@ -1137,6 +1212,43 @@
           'Return `maxArea` after the pointers meet'
         ],
         explanation: 'The shorter line limits the area. Moving the taller line cannot raise that limiting height, while the width shrinks, so only moving a shorter boundary can lead to a better area.'
+      },
+      {
+        id: 'tp-s2-7',
+        deck: 'twopointers',
+        stage: 2,
+        type: 'chain',
+        problem: 'Valid Palindrome',
+        pattern: 'Filter + Converging Pointers',
+        goal: 'Ignore non-alphanumeric characters and compare the remaining characters without building a filtered copy.',
+        example: 's = "A,bA" → true',
+        prompt: 'Chain the in-place palindrome check, including safe pointer bounds:',
+        steps: [
+          'Initialize `var left = 0` and `var right = s.lastIndex`',
+          'While `left < right`, move `left` past non-alphanumeric characters',
+          'While `left < right`, move `right` past non-alphanumeric characters',
+          'If the lowercase characters differ, return `false`; otherwise move both pointers inward',
+          'Return `true` when the pointers meet or cross'
+        ],
+        explanation: 'The boundary checks prevent indexing beyond the remaining range, including when the string contains only punctuation. Comparing lowercase characters avoids constructing a filtered, normalized copy.'
+      },
+      {
+        id: 'tp-s2-8',
+        deck: 'twopointers',
+        stage: 2,
+        type: 'chain',
+        problem: 'Remove Duplicates From a Sorted Array',
+        pattern: 'Read / Write Pointers · O(n)',
+        goal: 'Compact unique values into the front of a sorted array in place and return the unique-prefix length.',
+        example: '[1, 1, 2, 2, 3] → prefix [1, 2, 3], length 3',
+        prompt: 'Order the read/write pointer steps, including the empty-array case:',
+        steps: [
+          'If `nums` is empty, return `0`; otherwise initialize `var write = 1`',
+          'Scan `read` from index `1` through the end',
+          'When `nums[read] != nums[write - 1]`, copy it to `nums[write]` and increment `write`',
+          'Return `write` as the length of the unique prefix'
+        ],
+        explanation: 'Because the input is sorted, a value is new exactly when it differs from the last value kept. `read` scans every element while `write` advances only for unique values.'
       },
 
       // --- Stage 3: Type Cold Syntax (Hard / No-Compiler Boss) ---
@@ -1325,6 +1437,148 @@
       }
     ];
 
+    const LESSON_PATHS = [
+      {
+        id: 'array-encode-decode',
+        deck: 'arrays',
+        title: 'Encode and Decode Strings',
+        stages: [
+          [{ id: 'ah-s1-14' }],
+          [{ id: 'ah-s2-8' }],
+          [{ id: 'ah-s3-1' }, { id: 'ah-s3-2' }]
+        ]
+      },
+      {
+        id: 'array-valid-anagram',
+        deck: 'arrays',
+        title: 'Valid Anagram',
+        stages: [[{ id: 'ah-s1-1' }], [{ id: 'ah-s2-6' }], [{ id: 'ah-s3-8' }]]
+      },
+      {
+        id: 'array-two-sum',
+        deck: 'arrays',
+        title: 'Two Sum',
+        stages: [[{ id: 'ah-s1-4' }, { id: 'ah-s1-6' }], [{ id: 'ah-s2-7' }], [{ id: 'ah-s3-13' }]]
+      },
+      {
+        id: 'array-group-anagrams',
+        deck: 'arrays',
+        title: 'Group Anagrams',
+        stages: [
+          [{ id: 'ah-s1-2' }, { id: 'ah-s1-8' }],
+          [{ id: 'ah-s2-5' }],
+          [{ id: 'ah-s3-7' }, { id: 'ah-s3-12' }]
+        ]
+      },
+      {
+        id: 'array-product-except-self',
+        deck: 'arrays',
+        title: 'Product of Array Except Self',
+        stages: [
+          [{ id: 'ah-s1-3' }, { id: 'ah-s1-12' }],
+          [{ id: 'ah-s2-3' }],
+          [{ id: 'ah-s3-3' }, { id: 'ah-s3-9' }]
+        ]
+      },
+      {
+        id: 'array-top-k',
+        deck: 'arrays',
+        title: 'Top K Frequent Elements',
+        stages: [
+          [{ id: 'ah-s1-10', variantKey: 'linear-buckets' }],
+          [{ id: 'ah-s2-2' }],
+          [{ id: 'ah-s3-4' }]
+        ]
+      },
+      {
+        id: 'array-subarray-sum',
+        deck: 'arrays',
+        title: 'Count Subarrays With Sum K',
+        stages: [
+          [{ id: 'ah-s1-7' }, { id: 'ah-s1-11' }],
+          [{ id: 'ah-s2-4' }],
+          [{ id: 'ah-s3-5' }, { id: 'ah-s3-6' }, { id: 'ah-s3-10' }]
+        ]
+      },
+      {
+        id: 'array-longest-consecutive',
+        deck: 'arrays',
+        title: 'Longest Consecutive Sequence',
+        stages: [[{ id: 'ah-s1-13' }], [{ id: 'ah-s2-1' }], [{ id: 'ah-s3-11' }]]
+      },
+      {
+        id: 'two-pointer-three-sum',
+        deck: 'twopointers',
+        title: '3Sum',
+        stages: [
+          [{ id: 'tp-s1-4' }, { id: 'tp-s1-14' }],
+          [{ id: 'tp-s2-1' }],
+          [{ id: 'tp-s3-10' }, { id: 'tp-s3-11' }]
+        ]
+      },
+      {
+        id: 'two-pointer-valid-palindrome',
+        deck: 'twopointers',
+        title: 'Valid Palindrome',
+        stages: [
+          [{ id: 'tp-s1-1' }, { id: 'tp-s1-12' }],
+          [{ id: 'tp-s2-7' }],
+          [{ id: 'tp-s3-3' }, { id: 'tp-s3-12' }]
+        ]
+      },
+      {
+        id: 'two-pointer-container-water',
+        deck: 'twopointers',
+        title: 'Container With Most Water',
+        stages: [[{ id: 'tp-s1-2' }], [{ id: 'tp-s2-6' }], [{ id: 'tp-s3-2' }]]
+      },
+      {
+        id: 'two-pointer-min-window',
+        deck: 'twopointers',
+        title: 'Minimum Window Substring',
+        stages: [
+          [{ id: 'tp-s1-3' }, { id: 'tp-s1-11' }, { id: 'tp-s1-13' }],
+          [{ id: 'tp-s2-3' }],
+          [{ id: 'tp-s3-7' }, { id: 'tp-s3-8' }]
+        ]
+      },
+      {
+        id: 'two-pointer-longest-substring',
+        deck: 'twopointers',
+        title: 'Longest Substring Without Repeating Characters',
+        stages: [
+          [
+            { id: 'tp-s1-5' },
+            { id: 'tp-s1-10', variantKey: 'distinct-substring' }
+          ],
+          [{ id: 'tp-s2-2' }],
+          [{ id: 'tp-s3-1' }, { id: 'tp-s3-9' }]
+        ]
+      },
+      {
+        id: 'two-pointer-fixed-window',
+        deck: 'twopointers',
+        title: 'Maximum Sum of a Fixed-Length Window',
+        stages: [
+          [{ id: 'tp-s1-6' }, { id: 'tp-s1-10', variantKey: 'fixed-length-window' }],
+          [{ id: 'tp-s2-4' }],
+          [{ id: 'tp-s3-4' }]
+        ]
+      },
+      {
+        id: 'two-pointer-cycle-detection',
+        deck: 'twopointers',
+        title: 'Detect a Cycle in a Linked List',
+        stages: [[{ id: 'tp-s1-8' }], [{ id: 'tp-s2-5' }], [{ id: 'tp-s3-5' }]]
+      },
+      {
+        id: 'two-pointer-remove-duplicates',
+        deck: 'twopointers',
+        title: 'Remove Duplicates From a Sorted Array',
+        stages: [[{ id: 'tp-s1-7' }], [{ id: 'tp-s2-8' }], [{ id: 'tp-s3-6' }]]
+      }
+    ];
+
     const DECK_META = [
       {
         id: 'arrays',
@@ -1345,7 +1599,7 @@
       {
         id: 'warmup',
         title: '6-Card Cold-Recall Sprint',
-        subtitle: '6-card ramp: 1 transfer check + 1 spot check → 2 step chains → 2 cold Kotlin syntax cards',
+        subtitle: 'One linked concept from each topic: choose the pattern, chain the steps, then type Kotlin syntax',
         icon: '⚡',
         accent: 'border-duo-amber/50 hover:border-duo-amber',
         badgeColor: 'text-duo-amber bg-duo-amber/15'
