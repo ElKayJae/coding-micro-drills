@@ -123,10 +123,6 @@
           <span>⚡</span>
           <span id="xp-count">0</span> <span class="hidden sm:inline">XP</span>
         </div>
-        <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-700/50 text-emerald-300">
-          <span>⏱️</span>
-          <span>6-Card Sprint Ready</span>
-        </div>
       </div>
     </div>
   </header>
@@ -178,11 +174,11 @@
       <div class="rounded-2xl bg-gradient-to-r from-[#1D2C33] to-[#1A333A] border-2 border-duo-border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-duo-green">
-            <span>🎯</span> April Target • 3-Stage Difficulty Ramp
+            <span>🎯</span> Daily Practice • 3-Stage Learning Path
           </div>
           <h2 class="text-lg sm:text-xl font-extrabold text-white">6-Card Cold-Recall Sprint</h2>
           <p class="text-sm text-slate-300 leading-relaxed">
-            Practice two linked concepts: choose a strategy, rebuild its steps, then type a key Kotlin expression. Due reviews return sooner.
+            The default sprint links two concepts across choose → chain → type. Pick a stage below to focus all six cards; due reviews return sooner.
           </p>
           <p id="ios-install-hint" class="hidden text-xs text-duo-blue pt-1">
             Add this app: tap Share, then choose “Add to Home Screen”.
@@ -193,7 +189,7 @@
         </div>
         <div class="flex flex-col gap-2 shrink-0">
           <button onclick="startDeck('warmup')" class="btn-3d btn-green px-5 py-3 rounded-2xl font-extrabold text-sm uppercase tracking-wide cursor-pointer">
-            Start 6-Card Ramp
+            Start 6-Card Sprint
           </button>
           <button id="install-app-button" type="button" class="hidden px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide bg-duo-card border border-duo-border text-slate-200 hover:border-duo-green transition cursor-pointer">
             Install App
@@ -201,57 +197,57 @@
         </div>
       </div>
 
-      <!-- Mode Selector Toggle (Progressive Ramp vs Stage Focus) -->
-      <div class="rounded-2xl bg-duo-card/80 border border-duo-border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div class="text-xs font-extrabold uppercase tracking-wider text-duo-blue">Progression Mode</div>
-          <p class="text-xs text-slate-400 mt-0.5">Ramp smoothly from Stage 1 → 3, or jump straight to a specific drill stage.</p>
-        </div>
-        <div class="flex flex-wrap gap-1.5" id="mode-selector">
-          <button type="button" onclick="setStageFilter('ramp')" data-mode="ramp"
-            class="mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-duo-blue text-duo-bg transition cursor-pointer">
-            Ramp (1→2→3)
-          </button>
-          <button type="button" onclick="setStageFilter(1)" data-mode="1"
-            class="mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer">
-            Stage 1: Choose
-          </button>
-          <button type="button" onclick="setStageFilter(2)" data-mode="2"
-            class="mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer">
-            Stage 2: Chain
-          </button>
-          <button type="button" onclick="setStageFilter(3)" data-mode="3"
-            class="mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer">
-            Stage 3: Type
-          </button>
-        </div>
-      </div>
-
-      <!-- Topic Session Length -->
-      <div class="rounded-2xl bg-duo-card/80 border border-duo-border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div class="text-xs font-extrabold uppercase tracking-wider text-duo-green">Topic Session</div>
-          <p class="text-xs text-slate-400 mt-0.5">Quick gives you six linked cards: two concepts, each practiced as choose → chain → type. Due concepts come back sooner; Full Topic reviews every card.</p>
-        </div>
-        <div class="flex flex-wrap gap-1.5" id="session-size-selector">
-          <button type="button" onclick="setSessionSize('quick')" data-size="quick"
-            class="session-size-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-duo-green text-duo-bg transition cursor-pointer">
-            Quick (6)
-          </button>
-          <button type="button" onclick="setSessionSize('full')" data-size="full"
-            class="session-size-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer">
-            Full Topic
-          </button>
-        </div>
+      <!-- Compact Session Controls -->
+      <div class="rounded-2xl bg-duo-card/80 border border-duo-border p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section class="space-y-2">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-duo-blue">Stage focus</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Applies to the sprint and topic sessions.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="mode-selector">
+            <button type="button" onclick="setStageFilter('ramp')" data-mode="ramp"
+              class="mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-duo-blue text-duo-bg transition cursor-pointer">
+              All Stages
+            </button>
+            <button type="button" onclick="setStageFilter(1)" data-mode="1"
+              class="mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer">
+              Choose
+            </button>
+            <button type="button" onclick="setStageFilter(2)" data-mode="2"
+              class="mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer">
+              Chain
+            </button>
+            <button type="button" onclick="setStageFilter(3)" data-mode="3"
+              class="mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer">
+              Type
+            </button>
+          </div>
+        </section>
+        <section class="space-y-2">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-duo-green">Session length</h3>
+            <p class="text-xs text-slate-400 mt-0.5">For topics: Quick links concepts; Full Topic includes all cards.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="session-size-selector">
+            <button type="button" onclick="setSessionSize('quick')" data-size="quick"
+              class="session-size-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-duo-green text-duo-bg transition cursor-pointer">
+              Quick (6)
+            </button>
+            <button type="button" onclick="setSessionSize('full')" data-size="full"
+              class="session-size-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer">
+              Full Topic
+            </button>
+          </div>
+        </section>
       </div>
 
       <!-- Deck Grid -->
       <div>
         <div class="flex items-center justify-between mb-3 px-1">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Choose a Topic Path</h3>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Choose a topic</h3>
           <span id="missed-badge-summary" class="text-xs font-bold text-duo-red"></span>
         </div>
-        <div id="decks-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div id="decks-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <!-- Rendered by JS -->
         </div>
       </div>
@@ -913,9 +909,7 @@
         }
         const stagePool = DRILLS.filter(d => d.stage === state.stageFilter);
         if (state.stageFilter === 1) return selectStageOneQuestions(stagePool, 6);
-        return state.sessionSize === 'quick'
-          ? selectScheduledQuestions(stagePool, 6)
-          : shuffleArray(stagePool);
+        return selectScheduledQuestions(stagePool, 6);
       }
 
       const pool = DRILLS.filter(d => d.deck === deckId);
@@ -946,8 +940,8 @@
 
       if (badgeSummary) {
         badgeSummary.textContent = entries.length > 0
-          ? `${entries.length} Missed Gotcha${entries.length === 1 ? '' : 's'} Saved`
-          : '0 Missed Gotchas';
+          ? `${entries.length} to revisit`
+          : '';
       }
 
       if (entries.length === 0) {
@@ -1000,37 +994,34 @@
 
     function renderDecks() {
       const grid = document.getElementById('decks-grid');
-      const missedCount = Object.keys(state.missedGotchas).length;
 
-      grid.innerHTML = DECK_META.map(deck => {
-        const count = deck.id === 'missed'
-          ? getFilteredDeckQuestions('missed').length
-          : getFilteredDeckQuestions(deck.id).length;
-        const timesDone = state.completedDecks[deck.id] || 0;
-        const isEmptyMissed = deck.id === 'missed' && missedCount === 0;
+      grid.innerHTML = DECK_META
+        .filter(deck => deck.id !== 'warmup' && deck.id !== 'missed')
+        .map(deck => {
+          const count = getFilteredDeckQuestions(deck.id).length;
+          const timesDone = state.completedDecks[deck.id] || 0;
 
-        return `
-          <button onclick="${isEmptyMissed ? '' : `startDeck('${deck.id}')`}"
-            ${isEmptyMissed ? 'disabled' : ''}
-            class="btn-3d btn-card text-left rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 border-2 ${deck.accent} ${isEmptyMissed ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}">
-            <div class="flex items-start justify-between gap-3">
-              <div class="w-11 h-11 rounded-2xl bg-[#131F24] border border-duo-border flex items-center justify-center text-2xl shrink-0">
-                ${deck.icon}
+          return `
+            <button onclick="startDeck('${deck.id}')"
+              class="btn-3d btn-card text-left rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 border-2 ${deck.accent} cursor-pointer">
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-[#131F24] border border-duo-border flex items-center justify-center text-2xl shrink-0">
+                  ${deck.icon}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${timesDone > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-duo-green/20 text-duo-green">✓ ${timesDone}x</span>` : ''}
+                  <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${deck.badgeColor}">
+                    ${count} cards
+                  </span>
+                </div>
               </div>
-              <div class="flex items-center gap-1.5">
-                ${timesDone > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-duo-green/20 text-duo-green">✓ ${timesDone}x</span>` : ''}
-                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${deck.badgeColor}">
-                  ${deck.id === 'missed' ? `${missedCount} Saved` : `${count} Drills`}
-                </span>
+              <div>
+                <h4 class="font-extrabold text-base text-white">${deck.title}</h4>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">${deck.subtitle}</p>
               </div>
-            </div>
-            <div>
-              <h4 class="font-extrabold text-base text-white">${deck.title}</h4>
-              <p class="text-xs text-slate-400 mt-1 leading-relaxed">${isEmptyMissed ? 'No missed questions saved yet—clean recall!' : deck.subtitle}</p>
-            </div>
-          </button>
-        `;
-      }).join('');
+            </button>
+          `;
+        }).join('');
 
       renderMissedQueuePanel();
       renderKotlinGotchas();
