@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kotlin & Blind 75 Micro-Drills</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            duo: {
+              bg: '#131F24',
+              card: '#1D2C33',
+              cardHover: '#24363F',
+              border: '#37464F',
+              green: '#58CC02',
+              greenShadow: '#46A302',
+              blue: '#1CB0F6',
+              blueShadow: '#1899D6',
+              red: '#FF4B4B',
+              redShadow: '#D33131',
+              amber: '#FFC800',
+              amberShadow: '#E5A500',
+              purple: '#CE82FF',
+              purpleShadow: '#A55EEA'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #131F24;
+      color: #F7F7F7;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Tactile Duolingo-style 3D Buttons */
+    .btn-3d {
+      transition: transform 0.08s ease, filter 0.1s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 var(--shadow-color, #000) !important;
+    }
+    .btn-green {
+      background-color: #58CC02;
+      color: #131F24;
+      --shadow-color: #46A302;
+      box-shadow: 0 4px 0 0 #46A302;
+    }
+    .btn-green:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    .btn-blue {
+      background-color: #1CB0F6;
+      color: #131F24;
+      --shadow-color: #1899D6;
+      box-shadow: 0 4px 0 0 #1899D6;
+    }
+    .btn-red {
+      background-color: #FF4B4B;
+      color: #FFFFFF;
+      --shadow-color: #D33131;
+      box-shadow: 0 4px 0 0 #D33131;
+    }
+    .btn-card {
+      background-color: #1D2C33;
+      border: 2px solid #37464F;
+      --shadow-color: #37464F;
+      box-shadow: 0 4px 0 0 #37464F;
+    }
+    .btn-card:hover:not(:disabled) {
+      background-color: #24363F;
+      border-color: #4B5E69;
+    }
+    .btn-card.selected {
+      background-color: rgba(28, 176, 246, 0.15);
+      border-color: #1CB0F6;
+      --shadow-color: #1899D6;
+      box-shadow: 0 4px 0 0 #1899D6;
+      color: #7DD3FC;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.28s ease-in-out;
+    }
+
+    /* Custom scrollbar for code blocks */
+    ::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #131F24;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #37464F;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-duo-blue selection:text-duo-bg">
+
+  <!-- Top Navigation / Status Header (Home View) -->
+  <header id="home-header" class="sticky top-0 z-20 bg-[#131F24]/95 backdrop-blur border-b border-duo-border px-4 py-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-duo-green flex items-center justify-center text-duo-bg font-extrabold text-lg shadow-[0_3px_0_#46A302]">
+          K
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none">Kotlin & 75 Drills</h1>
+          <p class="text-xs text-slate-400 mt-0.5">No-Compiler Cold Recall</p>
+        </div>
+      </div>
+
+      <!-- Daily Practice Streak & XP Pills -->
+      <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-bold">
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-duo-card border border-duo-border text-duo-amber" title="Daily Practice Streak">
+          <span>🔥</span>
+          <span id="streak-count">1</span>
+        </div>
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-duo-card border border-duo-border text-duo-blue" title="Total XP Earned">
+          <span>⚡</span>
+          <span id="xp-count">0</span> <span class="hidden sm:inline">XP</span>
+        </div>
+        <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-700/50 text-emerald-300">
+          <span>⏱️</span>
+          <span>6-Card Sprint Ready</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Active Lesson Progress Header -->
+  <header id="lesson-header" class="hidden sticky top-0 z-20 bg-[#131F24]/95 backdrop-blur border-b border-duo-border px-4 py-3.5">
+    <div class="max-w-2xl mx-auto flex items-center gap-3 sm:gap-4">
+      <button id="quit-lesson-btn" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-duo-card transition" aria-label="Exit drill">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Progress Bar -->
+      <div class="flex-1 h-4 bg-duo-card rounded-full overflow-hidden border border-duo-border p-0.5">
+        <div id="lesson-progress-bar" class="h-full bg-duo-green rounded-full transition-all duration-300 ease-out relative" style="width: 0%">
+          <div class="absolute inset-x-2 top-0.5 h-1 bg-white/30 rounded-full"></div>
+        </div>
+      </div>
+
+      <!-- Hearts Counter -->
+      <div class="flex items-center gap-1 text-duo-red font-extrabold text-base shrink-0" id="hearts-container">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <!-- Duolingo-Style 3-Stage Difficulty Ramp Stepper -->
+    <div class="max-w-2xl mx-auto mt-3 pt-2.5 border-t border-duo-border/60">
+      <div class="grid grid-cols-3 gap-2 text-[11px] sm:text-xs font-extrabold">
+        <div id="stage-pill-1" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border border-duo-border bg-duo-card/60 text-slate-400 transition-all">
+          <span>1.</span><span>Spot / Choose</span>
+        </div>
+        <div id="stage-pill-2" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border border-duo-border bg-duo-card/60 text-slate-400 transition-all">
+          <span>2.</span><span>Chain Steps</span>
+        </div>
+        <div id="stage-pill-3" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border border-duo-border bg-duo-card/60 text-slate-400 transition-all">
+          <span>3.</span><span>Cold Syntax</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 flex flex-col max-w-3xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== HOME / DECK SELECTION SCREEN ==================== -->
+    <section id="home-view" class="space-y-6 animate-pop">
+      <!-- Pacing Banner -->
+      <div class="rounded-2xl bg-gradient-to-r from-[#1D2C33] to-[#1A333A] border-2 border-duo-border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-duo-green">
+            <span>🎯</span> April Target • 3-Stage Difficulty Ramp
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">6-Card Cold-Recall Sprint</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Mixes pattern transfer, edge-case and complexity checks, algorithm blueprints, and cold no-compiler Kotlin typing.
+          </p>
+        </div>
+        <button onclick="startDeck('warmup')" class="btn-3d btn-green shrink-0 px-5 py-3 rounded-2xl font-extrabold text-sm uppercase tracking-wide cursor-pointer">
+          Start 6-Card Ramp
+        </button>
+      </div>
+
+      <!-- Mode Selector Toggle (Progressive Ramp vs Stage Focus) -->
+      <div class="rounded-2xl bg-duo-card/80 border border-duo-border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-duo-blue">Progression Mode</div>
+          <p class="text-xs text-slate-400 mt-0.5">Ramp smoothly from Stage 1 → 3, or jump straight to a specific drill stage.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="mode-selector">
+          <button type="button" onclick="setStageFilter('ramp')" data-mode="ramp"
+            class="mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-duo-blue text-duo-bg transition cursor-pointer">
+            Ramp (1→2→3)
+          </button>
+          <button type="button" onclick="setStageFilter(1)" data-mode="1"
+            class="mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer">
+            Stage 1: Choose
+          </button>
+          <button type="button" onclick="setStageFilter(2)" data-mode="2"
+            class="mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer">
+            Stage 2: Chain
+          </button>
+          <button type="button" onclick="setStageFilter(3)" data-mode="3"
+            class="mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer">
+            Stage 3: Type
+          </button>
+        </div>
+      </div>
+
+      <!-- Topic Session Length -->
+      <div class="rounded-2xl bg-duo-card/80 border border-duo-border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-duo-green">Topic Session</div>
+          <p class="text-xs text-slate-400 mt-0.5">Quick gives you six mixed cards. Full Topic reviews every card in the selected path. Transfer cards may change constraints—and the best strategy—between sessions.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="session-size-selector">
+          <button type="button" onclick="setSessionSize('quick')" data-size="quick"
+            class="session-size-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-duo-green text-duo-bg transition cursor-pointer">
+            Quick (6)
+          </button>
+          <button type="button" onclick="setSessionSize('full')" data-size="full"
+            class="session-size-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer">
+            Full Topic
+          </button>
+        </div>
+      </div>
+
+      <!-- Deck Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Choose a Topic Path</h3>
+          <span id="missed-badge-summary" class="text-xs font-bold text-duo-red"></span>
+        </div>
+        <div id="decks-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Persistent Missed / Gotchas Queue Panel -->
+      <div id="missed-queue-panel" class="hidden rounded-2xl bg-duo-card/90 border-2 border-duo-red/50 p-4 sm:p-5 space-y-3 animate-pop">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-duo-red flex items-center gap-2">
+              <span>🔁</span> Persistent Missed / Gotchas Queue
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Saved across sessions for quick warm-ups. Revisit these later, then clear them once you can recall them cold.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="startDeck('missed')" class="btn-3d btn-red px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider cursor-pointer">
+              Drill Missed Now
+            </button>
+            <button type="button" onclick="clearAllMissedGotchas()" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-[#131F24] border border-duo-border transition cursor-pointer">
+              Clear All
+            </button>
+          </div>
+        </div>
+        <div id="missed-items-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Personal Gotcha Quick Reference Card -->
+      <div class="rounded-2xl bg-duo-card/70 border border-duo-border p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-duo-amber flex items-center gap-2">
+            <span>⚠️</span> Kotlin Gotchas to Recall
+          </h3>
+          <span class="text-xs text-slate-400">Common no-compiler slips</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-300">
+          <div class="p-2.5 rounded-xl bg-[#131F24] border border-duo-border/70">
+            <span class="font-mono text-duo-blue font-semibold">IntArray(n)</span> — Capital <code class="text-white">I</code>; arrays/lists use <code class="text-white">.size</code>, Strings use <code class="text-white">.length</code>.
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#131F24] border border-duo-border/70">
+            <span class="font-mono text-duo-blue font-semibold">var</span> vs <span class="font-mono text-duo-blue font-semibold">val</span> — Loop pointers &amp; running accumulators must be <code class="text-white">var</code>.
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#131F24] border border-duo-border/70">
+            <span class="font-mono text-duo-blue font-semibold">map.getOrDefault(k, 0)</span> — Avoid unguarded <code class="text-white">map[k]</code> (<code class="text-white">Int?</code>) in math.
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#131F24] border border-duo-border/70">
+            <span class="font-mono text-duo-blue font-semibold">indexOf('#', i)</span> &amp; <span class="font-mono text-duo-blue font-semibold">*=</span> — Search from pointer <code class="text-white">i</code>; don't overwrite prefix products.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACTIVE DRILL / QUESTION SCREEN ==================== -->
+    <section id="drill-view" class="hidden flex-1 flex flex-col justify-between max-w-2xl w-full mx-auto pb-36">
+      <div id="question-container" class="space-y-4 animate-pop">
+        <!-- Stage & Drill Type Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-stage-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-duo-blue/15 text-duo-blue border border-duo-blue/30">
+              Stage 1
+            </span>
+            <span id="q-type-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-duo-purple/15 text-duo-purple border border-duo-purple/30">
+              Drill Type
+            </span>
+            <span id="q-retry-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-duo-amber/20 text-duo-amber border border-duo-amber/40">
+              🔁 Retry (1x Cap)
+            </span>
+          </div>
+          <span id="q-topic-badge" class="text-xs font-bold text-slate-400">
+            1 / 8
+          </span>
+        </div>
+
+        <!-- Earlier Mistake Reminder Banner (Shown on Retry Cards) -->
+        <div id="retry-reminder-box" class="hidden rounded-2xl bg-amber-950/50 border-2 border-duo-amber/60 p-3.5 space-y-1">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-duo-amber flex items-center gap-1.5">
+            <span>📌</span> Earlier Slip Reminder — Try Again Now
+          </div>
+          <p id="retry-reminder-text" class="text-xs sm:text-sm text-amber-100/90 leading-relaxed"></p>
+        </div>
+
+        <!-- Structured Problem Context Card (Always Visible) -->
+        <div class="rounded-2xl bg-duo-card/90 border border-duo-border p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-base">📘</span>
+              <h3 id="ctx-problem-title" class="font-extrabold text-sm sm:text-base text-white">
+                Problem Name
+              </h3>
+            </div>
+            <span id="ctx-pattern-badge" class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider bg-[#131F24] text-duo-amber border border-duo-border">
+              Pattern
+            </span>
+          </div>
+
+          <p id="ctx-goal" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Problem goal and key constraints go here.
+          </p>
+
+          <div class="rounded-xl bg-[#131F24] border border-duo-border/80 px-3 py-2 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-xs">
+            <span class="font-extrabold uppercase tracking-wider text-slate-400 shrink-0">Example:</span>
+            <code id="ctx-example" class="font-mono text-emerald-300 break-words">s = "abc" → 3</code>
+          </div>
+        </div>
+
+        <!-- Actionable Task Prompt -->
+        <h2 id="q-prompt" class="text-base sm:text-xl font-extrabold text-white leading-snug pt-1">
+          Question prompt goes here
+        </h2>
+
+        <!-- Function / Loop Code Context Frame -->
+        <div id="q-code-wrapper" class="hidden rounded-2xl bg-[#0D161A] border-2 border-duo-border p-3.5 sm:p-4 overflow-x-auto">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Kotlin Function Context</div>
+          <pre id="q-code" class="font-mono text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre"></pre>
+        </div>
+
+        <!-- Dynamic Interaction Area -->
+        <div id="interaction-area" class="space-y-3 pt-1">
+          <!-- Populated based on type: 'mcq', 'chain', or 'syntax' -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SUMMARY / CELEBRATION SCREEN ==================== -->
+    <section id="summary-view" class="hidden max-w-xl w-full mx-auto my-auto py-4 space-y-6 animate-pop">
+      <div class="text-center space-y-2">
+        <div id="summary-emoji" class="text-5xl sm:text-6xl mb-2">🎉</div>
+        <h2 id="summary-title" class="text-2xl sm:text-3xl font-extrabold text-duo-amber">Drill Complete!</h2>
+        <p id="summary-subtitle" class="text-sm sm:text-base text-slate-300">
+          Sharp recall! That's one more pattern locked in without a compiler.
+        </p>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="rounded-2xl bg-duo-card border-2 border-duo-amber/60 p-3.5 text-center">
+          <div class="text-xs font-extrabold uppercase text-duo-amber">XP Earned</div>
+          <div id="stat-xp" class="text-xl sm:text-2xl font-extrabold text-white mt-1">+80</div>
+        </div>
+        <div class="rounded-2xl bg-duo-card border-2 border-duo-green/60 p-3.5 text-center">
+          <div class="text-xs font-extrabold uppercase text-duo-green">Accuracy</div>
+          <div id="stat-acc" class="text-xl sm:text-2xl font-extrabold text-white mt-1">100%</div>
+        </div>
+        <div class="rounded-2xl bg-duo-card border-2 border-duo-red/60 p-3.5 text-center">
+          <div class="text-xs font-extrabold uppercase text-duo-red">Hearts Left</div>
+          <div id="stat-hearts" class="text-xl sm:text-2xl font-extrabold text-white mt-1">3 / 3</div>
+        </div>
+      </div>
+
+      <!-- Mistakes / Gotchas Review -->
+      <div id="mistakes-section" class="hidden rounded-2xl bg-duo-card border border-duo-border p-4 sm:p-5 space-y-3">
+        <h3 class="text-sm font-extrabold text-duo-red flex items-center gap-2">
+          <span>🔍</span> Gotchas to Lock In Before Next Session
+        </h3>
+        <div id="mistakes-list" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <button onclick="retryCurrentDeck()" class="btn-3d btn-card flex-1 py-3.5 px-5 rounded-2xl font-extrabold text-sm uppercase tracking-wide text-slate-200 cursor-pointer">
+          Practice Again
+        </button>
+        <button onclick="returnHome()" class="btn-3d btn-green flex-1 py-3.5 px-5 rounded-2xl font-extrabold text-sm uppercase tracking-wide cursor-pointer">
+          Back to Decks
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== STICKY BOTTOM ACTION & FEEDBACK BAR ==================== -->
+  <footer id="action-footer" class="hidden fixed bottom-0 inset-x-0 z-30 border-t-2 border-duo-border bg-[#131F24] transition-colors duration-200">
+    <div class="max-w-2xl mx-auto px-4 py-4 sm:py-5">
+      <!-- Feedback Content (Shown after clicking Check) -->
+      <div id="feedback-box" class="hidden mb-4 flex items-start gap-3 animate-pop">
+        <div id="feedback-icon" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-lg font-extrabold mt-0.5">
+          ✓
+        </div>
+        <div class="flex-1 min-w-0">
+          <div id="feedback-heading" class="font-extrabold text-base sm:text-lg">
+            Spot on!
+          </div>
+          <p id="feedback-text" class="text-xs sm:text-sm mt-1 leading-relaxed">
+            Explanation text goes here.
+          </p>
+        </div>
+      </div>
+
+      <!-- Primary Check / Continue Button -->
+      <div class="flex items-center justify-between gap-3">
+        <button id="skip-btn" onclick="handleSkip()" class="btn-3d btn-card px-4 py-3 rounded-2xl font-extrabold text-xs sm:text-sm uppercase tracking-wider text-slate-400 cursor-pointer">
+          Skip
+        </button>
+        <button id="primary-action-btn" onclick="handlePrimaryAction()" disabled
+          class="btn-3d flex-1 sm:flex-initial sm:min-w-[180px] py-3.5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+          Check
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Custom Exit Confirmation Modal (No browser confirm()) -->
+  <div id="exit-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-duo-card border-2 border-duo-border rounded-3xl max-w-sm w-full p-6 text-center space-y-4 animate-pop">
+      <div class="text-4xl">⏸️</div>
+      <h3 class="text-xl font-extrabold text-white">Pause your sprint?</h3>
+      <p class="text-sm text-slate-300">
+        Your current session progress won't be saved, though your total XP stays safe.
+      </p>
+      <div class="flex flex-col gap-2.5 pt-2">
+        <button onclick="closeExitModal()" class="btn-3d btn-blue w-full py-3 rounded-2xl font-extrabold text-sm uppercase tracking-wide cursor-pointer">
+          Keep Drilling
+        </button>
+        <button onclick="confirmExit()" class="py-2.5 rounded-2xl font-bold text-sm text-duo-red hover:bg-duo-red/10 transition cursor-pointer">
+          Quit to Decks
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./question-bank.js"></script>
+
+  <script>
+    // =========================================================================
+    // STATE MANAGEMENT (Includes Persistent Missed/Gotchas & End-of-Round Retry)
+    // =========================================================================
+    function loadMissedGotchas() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('kdrill_missed_gotchas') || '{}');
+        return (raw && typeof raw === 'object') ? raw : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveMissedGotchas(mapObj) {
+      localStorage.setItem('kdrill_missed_gotchas', JSON.stringify(mapObj));
+    }
+
+    const state = {
+      xp: parseInt(localStorage.getItem('kdrill_xp') || '0', 10),
+      streak: Math.max(0, parseInt(localStorage.getItem('kdrill_streak') || '0', 10) || 0),
+      completedDecks: JSON.parse(localStorage.getItem('kdrill_completed') || '{}'),
+      missedGotchas: loadMissedGotchas(), // { [drillId]: { id, problem, stage, pattern, prompt, gotchaNote, missCount, lastMissedAt } }
+      stageFilter: 'ramp', // 'ramp' (1 -> 2 -> 3) | 1 | 2 | 3
+      currentDeckId: null,
+      questions: [],
+      retryQueue: [],       // Capped at 1 retry per question id per round
+      retriedIds: new Set(),  // Tracks question ids already queued/retried this round
+      currentIndex: 0,
+      hearts: 3,
+      maxHearts: 3,
+      sessionXp: 0,
+      correctCount: 0,
+      mistakes: [],
+      phase: 'answering', // 'answering' | 'feedback'
+      // Per-question user input state
+      selectedMcqIndex: null,
+      chainSelected: [],
+      chainShuffledOrder: [],
+      sessionSize: 'quick'
+    };
+
+    // =========================================================================
+    // SOUND SYNTHESIS (Web Audio API - Zero External URLs)
+    // =========================================================================
+    const AudioFX = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+      },
+      playTone(freq, type, duration, delay = 0, gainVal = 0.08) {
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) { /* Ignore audio block if any */ }
+      },
+      correct() {
+        this.playTone(523.25, 'triangle', 0.14, 0, 0.1);
+        this.playTone(659.25, 'triangle', 0.22, 0.09, 0.1);
+      },
+      wrong() {
+        this.playTone(220, 'sawtooth', 0.18, 0, 0.07);
+        this.playTone(185, 'sawtooth', 0.24, 0.12, 0.07);
+      },
+      tap() {
+        this.playTone(440, 'sine', 0.05, 0, 0.04);
+      },
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          this.playTone(f, 'triangle', 0.22, idx * 0.09, 0.1);
+        });
+      }
+    };
+
+    // =========================================================================
+    // INITIALIZATION & HOME RENDERING
+    // =========================================================================
+    function init() {
+      updateGlobalStats();
+      renderDecks();
+      document.getElementById('quit-lesson-btn').addEventListener('click', () => {
+        document.getElementById('exit-modal').classList.remove('hidden');
+      });
+    }
+
+    function updateGlobalStats() {
+      document.getElementById('xp-count').textContent = state.xp;
+      document.getElementById('streak-count').textContent = state.streak;
+    }
+
+    function localDateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function recordPracticeDay() {
+      const now = new Date();
+      const today = localDateKey(now);
+      const lastPractice = localStorage.getItem('kdrill_last_practice');
+      if (lastPractice === today) return;
+
+      const yesterdayDate = new Date(now);
+      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+      state.streak = lastPractice === localDateKey(yesterdayDate) ? state.streak + 1 : 1;
+      localStorage.setItem('kdrill_streak', String(state.streak));
+      localStorage.setItem('kdrill_last_practice', today);
+    }
+
+    function setStageFilter(mode) {
+      AudioFX.tap();
+      state.stageFilter = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const btnMode = btn.getAttribute('data-mode');
+        if (String(mode) === btnMode) {
+          btn.className = 'mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-duo-blue text-duo-bg transition cursor-pointer';
+        } else {
+          btn.className = 'mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer';
+        }
+      });
+      renderDecks();
+    }
+
+    function setSessionSize(size) {
+      AudioFX.tap();
+      state.sessionSize = size;
+      document.querySelectorAll('.session-size-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-size') === size;
+        btn.className = isSelected
+          ? 'session-size-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-duo-green text-duo-bg transition cursor-pointer'
+          : 'session-size-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer';
+      });
+      renderDecks();
+    }
+
+    function selectStageOneQuestions(pool, count) {
+      if (count <= 0) return [];
+      const transfer = shuffleArray(pool.filter(q => q.transfer)).slice(0, 1);
+      const spots = shuffleArray(pool.filter(q => !q.transfer)).slice(0, count - transfer.length);
+      const extraTransfer = shuffleArray(pool.filter(q => q.transfer && !transfer.includes(q)))
+        .slice(0, count - transfer.length - spots.length);
+      return shuffleArray([...transfer, ...spots, ...extraTransfer]);
+    }
+
+    function getFilteredDeckQuestions(deckId) {
+      if (deckId === 'missed') {
+        const missedIds = Object.keys(state.missedGotchas);
+        const pool = DRILLS.filter(d => missedIds.includes(d.id));
+        if (state.stageFilter === 'ramp') {
+          const s1 = shuffleArray(pool.filter(d => d.stage === 1));
+          const s2 = shuffleArray(pool.filter(d => d.stage === 2));
+          const s3 = shuffleArray(pool.filter(d => d.stage === 3));
+          return [...s1, ...s2, ...s3];
+        }
+        return shuffleArray(pool.filter(d => d.stage === state.stageFilter));
+      }
+
+      if (deckId === 'warmup') {
+        if (state.stageFilter === 'ramp') {
+          const s1 = selectStageOneQuestions(DRILLS.filter(d => d.stage === 1), 2);
+          const s2 = shuffleArray(DRILLS.filter(d => d.stage === 2)).slice(0, 2);
+          const s3 = shuffleArray(DRILLS.filter(d => d.stage === 3)).slice(0, 2);
+          return [...s1, ...s2, ...s3];
+        }
+        if (state.stageFilter === 1) {
+          return selectStageOneQuestions(DRILLS.filter(d => d.stage === 1), 6);
+        }
+        return shuffleArray(DRILLS.filter(d => d.stage === state.stageFilter)).slice(0, 6);
+      }
+
+      const pool = DRILLS.filter(d => d.deck === deckId);
+      if (state.stageFilter === 'ramp') {
+        // Keep the learning ramp but sample it into a short session unless full review is chosen.
+        const s1 = shuffleArray(pool.filter(d => d.stage === 1));
+        const s2 = shuffleArray(pool.filter(d => d.stage === 2));
+        const s3 = shuffleArray(pool.filter(d => d.stage === 3));
+        if (state.sessionSize === 'quick') {
+          return [
+            ...selectStageOneQuestions(s1, 2),
+            ...s2.slice(0, 2),
+            ...s3.slice(0, 2)
+          ];
+        }
+        return [...s1, ...s2, ...s3];
+      }
+
+      const stagePool = pool.filter(d => d.stage === state.stageFilter);
+      if (state.sessionSize === 'quick') {
+        return state.stageFilter === 1
+          ? selectStageOneQuestions(stagePool, 6)
+          : shuffleArray(stagePool).slice(0, 6);
+      }
+      return shuffleArray(stagePool);
+    }
+
+    function renderMissedQueuePanel() {
+      const entries = Object.values(state.missedGotchas).sort((a, b) => (b.missCount || 1) - (a.missCount || 1));
+      const panel = document.getElementById('missed-queue-panel');
+      const list = document.getElementById('missed-items-list');
+      const badgeSummary = document.getElementById('missed-badge-summary');
+
+      if (badgeSummary) {
+        badgeSummary.textContent = entries.length > 0
+          ? `${entries.length} Missed Gotcha${entries.length === 1 ? '' : 's'} Saved`
+          : '0 Missed Gotchas';
+      }
+
+      if (entries.length === 0) {
+        panel.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      list.innerHTML = entries.map(item => `
+        <div class="rounded-xl bg-[#131F24] border border-duo-border/80 p-3 flex items-start justify-between gap-3">
+          <div class="min-w-0 space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-extrabold text-xs text-white">${escapeHtml(item.problem)}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-duo-blue/15 text-duo-blue">
+                Stage ${item.stage}
+              </span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-duo-red/20 text-duo-red">
+                Missed ${item.missCount}x
+              </span>
+            </div>
+            <p class="text-xs text-slate-300 leading-snug">${escapeHtml(item.gotchaNote)}</p>
+          </div>
+          <button type="button" onclick="markGotchaMastered('${escapeHtml(item.id)}')"
+            title="Mark mastered and remove from Missed Queue"
+            class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-duo-green/15 text-duo-green border border-duo-green/40 hover:bg-duo-green/25 transition cursor-pointer">
+            ✓ Mastered
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function markGotchaMastered(drillId) {
+      AudioFX.tap();
+      if (state.missedGotchas[drillId]) {
+        delete state.missedGotchas[drillId];
+        saveMissedGotchas(state.missedGotchas);
+        renderMissedQueuePanel();
+        renderDecks();
+      }
+    }
+
+    function clearAllMissedGotchas() {
+      AudioFX.tap();
+      state.missedGotchas = {};
+      saveMissedGotchas(state.missedGotchas);
+      renderMissedQueuePanel();
+      renderDecks();
+    }
+
+    function renderDecks() {
+      const grid = document.getElementById('decks-grid');
+      const missedCount = Object.keys(state.missedGotchas).length;
+
+      grid.innerHTML = DECK_META.map(deck => {
+        const count = deck.id === 'missed'
+          ? getFilteredDeckQuestions('missed').length
+          : getFilteredDeckQuestions(deck.id).length;
+        const timesDone = state.completedDecks[deck.id] || 0;
+        const isEmptyMissed = deck.id === 'missed' && missedCount === 0;
+
+        return `
+          <button onclick="${isEmptyMissed ? '' : `startDeck('${deck.id}')`}"
+            ${isEmptyMissed ? 'disabled' : ''}
+            class="btn-3d btn-card text-left rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 border-2 ${deck.accent} ${isEmptyMissed ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-[#131F24] border border-duo-border flex items-center justify-center text-2xl shrink-0">
+                ${deck.icon}
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${timesDone > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-duo-green/20 text-duo-green">✓ ${timesDone}x</span>` : ''}
+                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${deck.badgeColor}">
+                  ${deck.id === 'missed' ? `${missedCount} Saved` : `${count} Drills`}
+                </span>
+              </div>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-base text-white">${deck.title}</h4>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">${isEmptyMissed ? 'No missed questions saved yet—clean recall!' : deck.subtitle}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      renderMissedQueuePanel();
+    }
+
+    // =========================================================================
+    // LESSON LIFECYCLE
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function prepareQuestion(question) {
+      const { variants, ...baseQuestion } = question;
+      if (!variants || variants.length === 0) return baseQuestion;
+
+      const variant = variants[Math.floor(Math.random() * variants.length)];
+      return { ...baseQuestion, ...variant };
+    }
+
+    function startDeck(deckId) {
+      AudioFX.tap();
+      const qs = getFilteredDeckQuestions(deckId);
+      if (!qs || qs.length === 0) return;
+
+      state.currentDeckId = deckId;
+      state.questions = qs.map(prepareQuestion);
+      state.retryQueue = [];
+      state.retriedIds = new Set();
+
+      state.currentIndex = 0;
+      state.maxHearts = Math.max(3, qs.length);
+      state.hearts = state.maxHearts;
+      state.sessionXp = 0;
+      state.correctCount = 0;
+      state.mistakes = [];
+
+      // Switch views
+      document.getElementById('home-header').classList.add('hidden');
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('summary-view').classList.add('hidden');
+      document.getElementById('lesson-header').classList.remove('hidden');
+      document.getElementById('drill-view').classList.remove('hidden');
+      document.getElementById('action-footer').classList.remove('hidden');
+
+      renderHearts();
+      renderQuestion();
+    }
+
+    function retryCurrentDeck() {
+      if (state.currentDeckId) {
+        startDeck(state.currentDeckId);
+      }
+    }
+
+    function returnHome() {
+      AudioFX.tap();
+      document.getElementById('lesson-header').classList.add('hidden');
+      document.getElementById('drill-view').classList.add('hidden');
+      document.getElementById('summary-view').classList.add('hidden');
+      document.getElementById('action-footer').classList.add('hidden');
+      document.getElementById('home-header').classList.remove('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+      renderDecks();
+      updateGlobalStats();
+    }
+
+    function closeExitModal() {
+      document.getElementById('exit-modal').classList.add('hidden');
+    }
+
+    function confirmExit() {
+      closeExitModal();
+      returnHome();
+    }
+
+    function renderHearts() {
+      const container = document.getElementById('hearts-container');
+      container.innerHTML = `<span aria-hidden="true">❤️</span><span class="text-xs">${state.hearts} / ${state.maxHearts}</span>`;
+    }
+
+    function updateProgressBar() {
+      const totalPlanned = state.questions.length + state.retryQueue.length;
+      const pct = totalPlanned > 0 ? Math.round((state.currentIndex / totalPlanned) * 100) : 0;
+      document.getElementById('lesson-progress-bar').style.width = `${pct}%`;
+    }
+
+    function updateStageStepper(activeStage) {
+      [1, 2, 3].forEach(stageNum => {
+        const pill = document.getElementById(`stage-pill-${stageNum}`);
+        if (!pill) return;
+
+        if (stageNum < activeStage) {
+          pill.className = 'flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border border-duo-green/50 bg-duo-green/15 text-duo-green transition-all';
+        } else if (stageNum === activeStage) {
+          pill.className = 'flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border-2 border-duo-blue bg-duo-blue/20 text-white shadow-[0_0_12px_rgba(28,176,246,0.2)] transition-all';
+        } else {
+          pill.className = 'flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border border-duo-border bg-duo-card/40 text-slate-500 transition-all';
+        }
+      });
+    }
+
+    // =========================================================================
+    // QUESTION RENDERING
+    // =========================================================================
+    function renderQuestion() {
+      const q = state.questions[state.currentIndex];
+      state.phase = 'answering';
+      state.selectedMcqIndex = null;
+      state.chainSelected = [];
+
+      updateProgressBar();
+      updateStageStepper(q.stage);
+
+      // Reset Footer
+      const footer = document.getElementById('action-footer');
+      footer.className = 'fixed bottom-0 inset-x-0 z-30 border-t-2 border-duo-border bg-[#131F24] transition-colors duration-200';
+      document.getElementById('feedback-box').classList.add('hidden');
+      document.getElementById('skip-btn').classList.remove('hidden');
+
+      const actionBtn = document.getElementById('primary-action-btn');
+      actionBtn.textContent = 'Check';
+      actionBtn.disabled = true;
+      actionBtn.className = 'btn-3d btn-green flex-1 sm:flex-initial sm:min-w-[180px] py-3.5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer';
+
+      // Re-trigger animation on question container
+      const qContainer = document.getElementById('question-container');
+      qContainer.classList.remove('animate-pop');
+      void qContainer.offsetWidth;
+      qContainer.classList.add('animate-pop');
+
+      // Stage & Drill Type Badges
+      const stageLabels = {
+        1: 'Stage 1 · Pattern Choice',
+        2: 'Stage 2 · Blueprint',
+        3: 'Stage 3 · Cold Recall'
+      };
+      const typeLabels = {
+        mcq: '🎯 Spot & Choose',
+        chain: '🔗 Chain the Steps',
+        syntax: '⌨️ Type Kotlin Syntax'
+      };
+      document.getElementById('q-stage-badge').textContent = stageLabels[q.stage] || 'Stage 1';
+      document.getElementById('q-type-badge').textContent = typeLabels[q.type] || 'Drill';
+
+      const retryBadge = document.getElementById('q-retry-badge');
+      const retryReminderBox = document.getElementById('retry-reminder-box');
+      const retryReminderText = document.getElementById('retry-reminder-text');
+
+      if (q._isRetry) {
+        retryBadge.classList.remove('hidden');
+        retryReminderBox.classList.remove('hidden');
+        retryReminderText.textContent = q._earlierReminder || q.explanation;
+      } else {
+        retryBadge.classList.add('hidden');
+        retryReminderBox.classList.add('hidden');
+        retryReminderText.textContent = '';
+      }
+
+      const totalPlanned = state.questions.length + state.retryQueue.length;
+      document.getElementById('q-topic-badge').textContent = q._isRetry
+        ? `Retry ${state.currentIndex + 1} of ${totalPlanned}`
+        : `Question ${state.currentIndex + 1} of ${totalPlanned}`;
+
+      // Structured Problem Context Card
+      document.getElementById('ctx-problem-title').textContent = q.problem;
+      const patternBadge = document.getElementById('ctx-pattern-badge');
+      patternBadge.textContent = q.pattern;
+      patternBadge.classList.toggle('hidden', q.stage === 1);
+      document.getElementById('ctx-goal').innerHTML = formatInlineCode(q.goal);
+      document.getElementById('ctx-example').textContent = q.example;
+
+      // Prompt
+      document.getElementById('q-prompt').textContent = q.prompt;
+
+      // Code Template (if present)
+      const codeWrapper = document.getElementById('q-code-wrapper');
+      const codeEl = document.getElementById('q-code');
+      if (q.codeTemplate) {
+        codeWrapper.classList.remove('hidden');
+        codeEl.textContent = q.codeTemplate;
+      } else {
+        codeWrapper.classList.add('hidden');
+      }
+
+      // Render Interaction Mode
+      const area = document.getElementById('interaction-area');
+      area.innerHTML = '';
+
+      if (q.type === 'mcq') {
+        renderMcq(q, area);
+      } else if (q.type === 'syntax') {
+        renderSyntax(q, area);
+      } else if (q.type === 'chain') {
+        renderChain(q, area);
+      }
+    }
+
+    // --- Mode 1: Multiple Choice ---
+    function renderMcq(q, container) {
+      // Shuffle options while remembering which one is correct
+      const indexedOptions = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+      q._renderedOptions = shuffleArray(indexedOptions);
+
+      const list = document.createElement('div');
+      list.className = 'space-y-3';
+
+      q._renderedOptions.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `mcq-opt-${idx}`;
+        btn.className = 'btn-3d btn-card w-full text-left p-4 rounded-2xl flex items-center gap-3.5 cursor-pointer';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl border-2 border-duo-border flex items-center justify-center font-extrabold text-xs text-slate-400 shrink-0">
+            ${idx + 1}
+          </span>
+          <span class="font-mono text-xs sm:text-sm text-slate-100 leading-snug">${escapeHtml(opt.text)}</span>
+        `;
+        btn.onclick = () => selectMcqOption(idx);
+        list.appendChild(btn);
+      });
+
+      container.appendChild(list);
+    }
+
+    function selectMcqOption(idx) {
+      if (state.phase !== 'answering') return;
+      AudioFX.tap();
+      state.selectedMcqIndex = idx;
+
+      document.querySelectorAll('[id^="mcq-opt-"]').forEach((el, i) => {
+        if (i === idx) {
+          el.classList.add('selected');
+        } else {
+          el.classList.remove('selected');
+        }
+      });
+
+      document.getElementById('primary-action-btn').disabled = false;
+    }
+
+    // --- Mode 2: Type the Kotlin Syntax ---
+    function renderSyntax(q, container) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'space-y-3';
+
+      wrapper.innerHTML = `
+        <div>
+          <div class="flex justify-end mb-1">
+            <span id="syntax-case-label" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Case-sensitive
+            </span>
+          </div>
+          <input
+            id="syntax-input"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-label="Kotlin answer"
+            placeholder="Type your answer..."
+            class="w-full rounded-2xl bg-[#0D161A] border-2 border-duo-border focus:border-duo-blue focus:outline-none px-4 py-4 font-mono text-sm sm:text-base text-white placeholder-slate-500 transition"
+          />
+        </div>
+        ${q.hint ? `
+          <div>
+            <button type="button" id="hint-toggle-btn" class="text-xs font-bold text-duo-amber hover:underline flex items-center gap-1 cursor-pointer">
+              <span>💡</span> Need a quick nudge?
+            </button>
+            <p id="hint-box" class="hidden mt-2 text-xs text-amber-200/90 bg-amber-950/40 border border-amber-700/40 rounded-xl p-3">
+              ${escapeHtml(q.hint)}
+            </p>
+          </div>
+        ` : ''}
+      `;
+
+      container.appendChild(wrapper);
+
+      const input = document.getElementById('syntax-input');
+      const actionBtn = document.getElementById('primary-action-btn');
+
+      input.addEventListener('input', () => {
+        actionBtn.disabled = input.value.trim().length === 0;
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !actionBtn.disabled) {
+          e.preventDefault();
+          handlePrimaryAction();
+        }
+      });
+
+      const hintBtn = document.getElementById('hint-toggle-btn');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+          document.getElementById('hint-box').classList.toggle('hidden');
+        });
+      }
+
+      setTimeout(() => input.focus(), 50);
+    }
+
+    // --- Mode 3: Chain the Steps Together ---
+    function renderChain(q, container) {
+      state.chainShuffledOrder = shuffleArray(q.steps.map((_, i) => i));
+      state.chainSelected = [];
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'space-y-4';
+      wrapper.innerHTML = `
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Your Sequence (Tap tile to remove)</div>
+          <div id="chain-answer-zone" class="min-h-[132px] rounded-2xl bg-[#0D161A] border-2 border-dashed border-duo-border p-3 space-y-2 transition">
+            <div id="chain-placeholder" class="h-24 flex items-center justify-center text-xs text-slate-500">
+              Tap the steps below in exact logical order...
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Available Steps</div>
+          <div id="chain-bank-zone" class="flex flex-col gap-2"></div>
+        </div>
+      `;
+
+      container.appendChild(wrapper);
+      updateChainZones();
+    }
+
+    function updateChainZones() {
+      const q = state.questions[state.currentIndex];
+      const answerZone = document.getElementById('chain-answer-zone');
+      const bankZone = document.getElementById('chain-bank-zone');
+      const actionBtn = document.getElementById('primary-action-btn');
+
+      // Render Answer Zone
+      if (state.chainSelected.length === 0) {
+        answerZone.innerHTML = `
+          <div class="h-24 flex items-center justify-center text-xs text-slate-500">
+            Tap the steps below in exact logical order...
+          </div>
+        `;
+      } else {
+        answerZone.innerHTML = state.chainSelected.map((stepIdx, pos) => `
+          <button type="button" onclick="removeChainStep(${pos})"
+            class="btn-3d btn-card selected w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-xs sm:text-sm font-medium cursor-pointer">
+            <span class="w-6 h-6 rounded-lg bg-duo-blue text-duo-bg font-extrabold text-xs flex items-center justify-center shrink-0">
+              ${pos + 1}
+            </span>
+            <span class="flex-1 text-slate-100 leading-snug">${formatInlineCode(q.steps[stepIdx])}</span>
+          </button>
+        `).join('');
+      }
+
+      // Render Bank Zone
+      bankZone.innerHTML = state.chainShuffledOrder.map(stepIdx => {
+        const isUsed = state.chainSelected.includes(stepIdx);
+        if (isUsed) {
+          return `
+            <div class="w-full px-3.5 py-2.5 rounded-xl bg-duo-card/30 border border-duo-border/40 text-xs sm:text-sm text-transparent select-none">
+              ${escapeHtml(q.steps[stepIdx])}
+            </div>
+          `;
+        }
+        return `
+          <button type="button" onclick="addChainStep(${stepIdx})"
+            class="btn-3d btn-card w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-slate-200 leading-snug cursor-pointer">
+            ${formatInlineCode(q.steps[stepIdx])}
+          </button>
+        `;
+      }).join('');
+
+      actionBtn.disabled = state.chainSelected.length !== q.steps.length;
+    }
+
+    function addChainStep(stepIdx) {
+      if (state.phase !== 'answering') return;
+      AudioFX.tap();
+      if (!state.chainSelected.includes(stepIdx)) {
+        state.chainSelected.push(stepIdx);
+        updateChainZones();
+      }
+    }
+
+    function removeChainStep(pos) {
+      if (state.phase !== 'answering') return;
+      AudioFX.tap();
+      state.chainSelected.splice(pos, 1);
+      updateChainZones();
+    }
+
+    // =========================================================================
+    // ANSWER EVALUATION & FEEDBACK
+    // =========================================================================
+    function normalizeCode(str) {
+      // Compare tokens so spacing is ignored without merging identifiers or changing literals.
+      const tokens = str.match(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?|===|!==|==|!=|<=|>=|&&|\|\||\+=|-=|\*=|\/=|%=|\+\+|--|->|\?:|\?\.|::|!!|\.\.<|\.\.|[^\s]/g);
+      return (tokens || []).join('\u0000');
+    }
+
+    function handlePrimaryAction() {
+      if (state.phase === 'answering') {
+        evaluateAnswer();
+      } else {
+        advanceToNext();
+      }
+    }
+
+    function handleSkip() {
+      if (state.phase !== 'answering') return;
+      evaluateAnswer(true);
+    }
+
+    function evaluateAnswer(isSkipped = false) {
+      const q = state.questions[state.currentIndex];
+      let isCorrect = false;
+      let correctAnswerDisplay = '';
+
+      if (q.type === 'mcq') {
+        const chosen = state.selectedMcqIndex !== null ? q._renderedOptions[state.selectedMcqIndex] : null;
+        isCorrect = !isSkipped && chosen && chosen.isCorrect;
+        correctAnswerDisplay = q.options[q.correctIndex];
+      } else if (q.type === 'syntax') {
+        const inputEl = document.getElementById('syntax-input');
+        const userVal = normalizeCode(inputEl.value);
+        inputEl.disabled = true;
+        // Match Kotlin tokens case-sensitively while ignoring spacing.
+        isCorrect = !isSkipped && q.answers.some(ans => normalizeCode(ans) === userVal);
+        correctAnswerDisplay = q.answers[0];
+      } else if (q.type === 'chain') {
+        isCorrect = !isSkipped &&
+          state.chainSelected.length === q.steps.length &&
+          state.chainSelected.every((val, idx) => val === idx);
+        correctAnswerDisplay = q.steps.map((s, i) => `${i + 1}. ${s}`).join(' → ');
+      }
+
+      state.phase = 'feedback';
+      document.getElementById('ctx-pattern-badge').classList.remove('hidden');
+      document.getElementById('skip-btn').classList.add('hidden');
+
+      const footer = document.getElementById('action-footer');
+      const feedbackBox = document.getElementById('feedback-box');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const feedbackHeading = document.getElementById('feedback-heading');
+      const feedbackText = document.getElementById('feedback-text');
+      const actionBtn = document.getElementById('primary-action-btn');
+
+      feedbackBox.classList.remove('hidden');
+      actionBtn.disabled = false;
+
+      const isLastItem = (state.currentIndex === state.questions.length - 1) && (state.retryQueue.length === 0);
+      actionBtn.textContent = isLastItem ? 'See Results' : 'Continue';
+
+      if (isCorrect) {
+        AudioFX.correct();
+        state.correctCount++;
+        state.sessionXp += q._isRetry ? 10 : 15;
+
+        // If user nailed a previously missed item on retry or in the Missed deck, optionally keep or reward
+        footer.className = 'fixed bottom-0 inset-x-0 z-30 border-t-2 border-duo-green/50 bg-[#14291E] transition-colors duration-200';
+        feedbackIcon.className = 'w-9 h-9 rounded-full bg-duo-green text-duo-bg flex items-center justify-center shrink-0 text-lg font-extrabold mt-0.5';
+        feedbackIcon.textContent = '✓';
+        feedbackHeading.className = 'font-extrabold text-base sm:text-lg text-duo-green';
+        feedbackHeading.textContent = q._isRetry ? 'Retry nailed! Gotcha locked in.' : 'Clean! Zero compiler needed.';
+        feedbackText.className = 'text-xs sm:text-sm text-emerald-100/90 mt-1 leading-relaxed';
+        feedbackText.textContent = q.explanation;
+
+        actionBtn.className = 'btn-3d btn-green flex-1 sm:flex-initial sm:min-w-[180px] py-3.5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-wider cursor-pointer';
+      } else {
+        AudioFX.wrong();
+        state.hearts = Math.max(0, state.hearts - 1);
+        renderHearts();
+        if (state.hearts === 0) actionBtn.textContent = 'See Results';
+
+        // 1. Record into persistent Missed / Gotchas queue in localStorage
+        const prevMissed = state.missedGotchas[q.id];
+        state.missedGotchas[q.id] = {
+          id: q.id,
+          problem: q.problem,
+          stage: q.stage,
+          pattern: q.pattern,
+          prompt: q.prompt,
+          gotchaNote: q.explanation,
+          missCount: (prevMissed ? (prevMissed.missCount || 1) : 0) + 1,
+          lastMissedAt: new Date().toISOString()
+        };
+        saveMissedGotchas(state.missedGotchas);
+
+        // 2. Cap end-of-round retry queue at 1 retry per question per round
+        if (!q._isRetry && !state.retriedIds.has(q.id)) {
+          state.retriedIds.add(q.id);
+          state.retryQueue.push({
+            ...q,
+            _isRetry: true,
+            _earlierReminder: `Expected: ${correctAnswerDisplay} — ${q.explanation}`
+          });
+        }
+
+        state.mistakes.push({
+          topic: `${q.problem} · ${q.pattern}${q._isRetry ? ' (Retry)' : ''}`,
+          prompt: q.prompt,
+          correctAnswer: correctAnswerDisplay,
+          explanation: q.explanation
+        });
+
+        const qContainer = document.getElementById('question-container');
+        qContainer.classList.remove('animate-shake');
+        void qContainer.offsetWidth;
+        qContainer.classList.add('animate-shake');
+
+        footer.className = 'fixed bottom-0 inset-x-0 z-30 border-t-2 border-duo-red/50 bg-[#2A1619] transition-colors duration-200';
+        feedbackIcon.className = 'w-9 h-9 rounded-full bg-duo-red text-white flex items-center justify-center shrink-0 text-lg font-extrabold mt-0.5';
+        feedbackIcon.textContent = '✕';
+        feedbackHeading.className = 'font-extrabold text-base sm:text-lg text-duo-red';
+        feedbackHeading.textContent = isSkipped
+          ? 'Skipped — Added to Retry & Gotchas'
+          : (q._isRetry ? 'Missed again — Saved to Gotchas Queue' : 'Compiler would catch that! (Queued for 1x Retry)');
+        feedbackText.className = 'text-xs sm:text-sm text-rose-100/90 mt-1 leading-relaxed';
+        feedbackText.innerHTML = `<span class="font-mono font-bold text-white bg-black/30 px-1.5 py-0.5 rounded">Expected: ${escapeHtml(correctAnswerDisplay)}</span><br class="mb-1"/>${escapeHtml(q.explanation)}`;
+
+        actionBtn.className = 'btn-3d btn-red flex-1 sm:flex-initial sm:min-w-[180px] py-3.5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-wider cursor-pointer';
+      }
+    }
+
+    function advanceToNext() {
+      AudioFX.tap();
+      if (state.hearts === 0) {
+        finishLesson();
+        return;
+      }
+
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else if (state.retryQueue.length > 0) {
+        // Append the capped 1x retry items at the end of the round
+        const retriesToAppend = [...state.retryQueue];
+        state.retryQueue = [];
+        state.questions.push(...retriesToAppend);
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        finishLesson();
+      }
+    }
+
+    // =========================================================================
+    // LESSON COMPLETION & SUMMARY
+    // =========================================================================
+    function finishLesson() {
+      AudioFX.fanfare();
+      document.getElementById('lesson-progress-bar').style.width = '100%';
+      recordPracticeDay();
+
+      // Persist XP & deck completion
+      const bonusXp = state.hearts > 0 ? 20 : 5;
+      const totalEarned = state.sessionXp + bonusXp;
+      state.xp += totalEarned;
+      localStorage.setItem('kdrill_xp', String(state.xp));
+
+      if (state.hearts > 0 && state.currentDeckId) {
+        state.completedDecks[state.currentDeckId] = (state.completedDecks[state.currentDeckId] || 0) + 1;
+        localStorage.setItem('kdrill_completed', JSON.stringify(state.completedDecks));
+      }
+
+      // Switch screens
+      document.getElementById('lesson-header').classList.add('hidden');
+      document.getElementById('drill-view').classList.add('hidden');
+      document.getElementById('action-footer').classList.add('hidden');
+      document.getElementById('summary-view').classList.remove('hidden');
+
+      const attempted = state.currentIndex + 1;
+      const accuracy = Math.round((state.correctCount / attempted) * 100);
+
+      document.getElementById('summary-emoji').textContent = state.hearts > 0 ? '🎉' : '💪';
+      document.getElementById('summary-title').textContent = state.hearts > 0
+        ? 'Cold-Recall Sprint Complete!'
+        : 'Out of Hearts — Good Warm-Up!';
+      document.getElementById('summary-subtitle').textContent = state.hearts > 0
+        ? 'You kept your habit streak moving without burning out. Ready for your next Blind 75 problem!'
+        : 'Every gotcha caught here is one less bug in your no-compiler Google round.';
+
+      document.getElementById('stat-xp').textContent = `+${totalEarned}`;
+      document.getElementById('stat-acc').textContent = `${accuracy}%`;
+      document.getElementById('stat-hearts').textContent = `${state.hearts} / ${state.maxHearts}`;
+
+      const mistakesSection = document.getElementById('mistakes-section');
+      const mistakesList = document.getElementById('mistakes-list');
+
+      if (state.mistakes.length > 0) {
+        mistakesSection.classList.remove('hidden');
+        mistakesList.innerHTML = state.mistakes.map(m => `
+          <div class="rounded-xl bg-[#131F24] border border-duo-border p-3.5 space-y-1.5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-duo-amber">${escapeHtml(m.topic)}</div>
+            <div class="text-xs text-slate-300">${escapeHtml(m.prompt)}</div>
+            <div class="font-mono text-xs text-duo-green bg-emerald-950/40 border border-emerald-800/40 px-2.5 py-1.5 rounded-lg overflow-x-auto">
+              ✓ ${escapeHtml(m.correctAnswer)}
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(m.explanation)}</p>
+          </div>
+        `).join('');
+      } else {
+        mistakesSection.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // HELPERS & KEYBOARD SHORTCUTS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatInlineCode(str) {
+      // Escape HTML first, then wrap backticked snippets in styled <code> tags
+      const escaped = escapeHtml(str);
+      return escaped.replace(/`([^`]+)`/g, '<code class="font-mono text-duo-blue bg-black/30 px-1.5 py-0.5 rounded">$1</code>');
+    }
+
+    // Allow pressing Enter during feedback phase to continue, or 1-4 on MCQs
+    document.addEventListener('keydown', (e) => {
+      const drillVisible = !document.getElementById('drill-view').classList.contains('hidden');
+      if (!drillVisible) return;
+
+      const actionBtn = document.getElementById('primary-action-btn');
+      if (state.phase === 'feedback' && e.key === 'Enter') {
+        e.preventDefault();
+        handlePrimaryAction();
+        return;
+      }
+
+      const q = state.questions[state.currentIndex];
+      if (state.phase === 'answering' && q && q.type === 'mcq') {
+        if (['1', '2', '3', '4'].includes(e.key)) {
+          const idx = parseInt(e.key, 10) - 1;
+          if (q._renderedOptions && idx < q._renderedOptions.length) {
+            selectMcqOption(idx);
+          }
+        } else if (e.key === 'Enter' && !actionBtn.disabled) {
+          e.preventDefault();
+          handlePrimaryAction();
+        }
+      }
+    });
+
+    // Boot app
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
