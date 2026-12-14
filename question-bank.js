@@ -1,15 +1,15 @@
     // =========================================================================
     // QUESTION BANK: 3-Stage Scaffolded Ramp + Full Problem Context
-    // Stage 1: Pattern Choice (MCQ)
+    // Stage 1: Select or identify the relevant concepts
     // Stage 2: Chain the Blueprint (Step Ordering)
-    // Stage 3: Type Cold Syntax (No-Compiler Fill-in-the-Blank)
+    // Stage 3: Write Kotlin syntax (No-Compiler Fill-in-the-Blank)
     // =========================================================================
     const DRILLS = [
       // =======================================================================
       // DECK 1: ARRAYS & HASHING + KOTLIN GOTCHAS
       // =======================================================================
 
-      // --- Stage 1: Pattern Choice (Easy) ---
+      // --- Stage 1: Select or identify (Easy) ---
       {
         id: 'ah-s1-1',
         deck: 'arrays',
@@ -307,7 +307,7 @@
         type: 'mcq',
         transfer: true,
         problem: 'Complexity Check: Longest Consecutive Sequence',
-        pattern: 'Amortized HashSet Scan · O(n)',
+        pattern: 'Expected HashSet Scan · O(n)',
         goal: 'Insert n values into a HashSet. For each distinct value, extend a sequence only if its predecessor is absent.',
         example: 'The scan has a for-loop and a while-loop, but the while-loop starts only at sequence starts.',
         prompt: 'Say why the nested-looking loops do not multiply their work, then choose the expected time and extra space.',
@@ -340,6 +340,44 @@
         correctIndex: 0,
         explanation: 'The length tells the decoder exactly how many payload characters to read, so delimiter characters inside a string are ordinary data rather than boundaries.'
       },
+      {
+        id: 'ah-s1-15',
+        deck: 'arrays',
+        stage: 1,
+        type: 'multi',
+        problem: 'Two Sum',
+        pattern: 'HashMap Complement Lookup',
+        goal: 'Return the indices of two elements at distinct positions in an unsorted array that add to target.',
+        example: 'nums = [2, 7, 11, 15], target = 9 → [0, 1]',
+        prompt: 'Select all statements that correctly describe the one-pass HashMap approach:',
+        options: [
+          'Check whether `target - nums[i]` has been seen before storing the current value.',
+          'Store each seen value with its index so the earlier index can be returned.',
+          'Store the current value before checking its complement to prevent reusing an index.',
+          'The input must be sorted before the HashMap approach can work.'
+        ],
+        correctIndices: [0, 1],
+        explanation: 'Check the complement first, then store the current value and index. That preserves the earlier index and prevents one array position from pairing with itself. Sorting is not required for this HashMap approach.'
+      },
+      {
+        id: 'ah-s1-16',
+        deck: 'arrays',
+        stage: 1,
+        type: 'multi',
+        problem: 'Choose a Data Structure by Required Information',
+        pattern: 'Membership · Frequency · Index',
+        goal: 'Match the structure to whether an algorithm needs membership, a count, or an associated index.',
+        example: 'A Two Sum scan needs the earlier index; a frequency problem needs the count.',
+        prompt: 'Select all accurate pairings of a task with the information its structure must store:',
+        options: [
+          'Use a HashSet when you only need to test whether a value has appeared.',
+          'Use a HashMap<Int, Int> to map each integer to its frequency.',
+          'Use a HashMap<Int, Int> to map each seen value to its index for Two Sum.',
+          'A HashSet preserves each value’s index so it can be returned later.'
+        ],
+        correctIndices: [0, 1, 2],
+        explanation: 'A set answers membership questions. A map associates each key with the extra information the task needs, such as a frequency or original index.'
+      },
 
       // --- Stage 2: Chain the Blueprint (Medium) ---
       {
@@ -348,19 +386,19 @@
         stage: 2,
         type: 'chain',
         problem: 'Longest Consecutive Sequence',
-        pattern: 'HashSet Streak Start · O(n)',
-        goal: 'Given an unsorted integer array `nums`, return the length of the longest consecutive elements sequence in O(n) time.',
+        pattern: 'HashSet Streak Start · Expected O(n)',
+        goal: 'Given an unsorted integer array `nums`, return the length of the longest consecutive elements sequence in expected O(n) time.',
         example: 'nums = [100, 4, 200, 1, 3, 2] → 4 (sequence [1, 2, 3, 4])',
         prompt: 'Chain the O(n) algorithm steps in exact execution order:',
         steps: [
           'Initialize `val set = nums.toHashSet()` and `var maxLen = 0`',
           'Iterate through each unique `num` in the `HashSet`',
-          'Check `if ((num - 1) !in set)` to confirm `num` is the start of a sequence',
+          'Check `if (num == Int.MIN_VALUE || (num - 1) !in set)` to confirm `num` is the start of a sequence without underflow',
           'For each start, initialize `curr = num` and `streak = 1`',
-          'Expand upward with `while ((curr + 1) in set)` incrementing `curr` and `streak`',
+          'Expand upward with `while (curr != Int.MAX_VALUE && (curr + 1) in set)` incrementing `curr` and `streak`',
           'Update `maxLen = maxOf(maxLen, streak)`'
         ],
-        explanation: 'Only starting the `while` loop when `(num - 1) !in set` ensures each number is visited at most twice, keeping overall runtime strictly O(n).'
+        explanation: 'The boundary guards avoid Int overflow. Starting each expansion only where the predecessor is absent makes the total number of HashSet operations O(n); with expected constant-time set operations, the expected runtime is O(n).'
       },
       {
         id: 'ah-s2-2',
@@ -494,7 +532,7 @@
         explanation: 'The cursor advances by the delimiter plus the declared payload length. Searching for the next separator only begins at the next length header, so `#` characters inside the payload are harmless.'
       },
 
-      // --- Stage 3: Type Cold Syntax (Hard / No-Compiler Boss) ---
+      // --- Stage 3: Write Kotlin syntax (Hard / No-Compiler Boss) ---
       {
         id: 'ah-s3-1',
         deck: 'arrays',
@@ -659,9 +697,9 @@
         example: 'set = {1, 2, 3}; only 1 is a start',
         prompt: 'Type the Kotlin condition that skips values which have a predecessor:',
         codeTemplate: 'for (num in set) {\n    if (___) {\n        // count this run\n    }\n}',
-        answers: ['num - 1 !in set'],
-        hint: 'Kotlin supports the negated membership operator `!in`.',
-        explanation: 'Starting a scan only at values whose predecessor is absent prevents repeatedly walking the same consecutive run.'
+        answers: ['num == Int.MIN_VALUE || num - 1 !in set'],
+        hint: 'Treat `Int.MIN_VALUE` as a start before checking `num - 1`, which would overflow.',
+        explanation: 'The explicit minimum-value guard prevents underflow. Starting a scan only where the predecessor is absent prevents repeatedly walking the same consecutive run.'
       },
       {
         id: 'ah-s3-12',
@@ -701,7 +739,7 @@
       // DECK 2: TWO POINTERS & SLIDING WINDOW
       // =======================================================================
 
-      // --- Stage 1: Spot & Choose (Easy) ---
+      // --- Stage 1: Select or identify (Easy) ---
       {
         id: 'tp-s1-1',
         deck: 'twopointers',
@@ -752,15 +790,15 @@
         goal: 'Given strings `s` and `t`, return the minimum substring of `s` that contains every character in `t` (including duplicates), or `""` if none exists.',
         example: 's = "ADOBECODEBANC", t = "ABC" → "BANC"',
         prompt: 'As you shrink `left` past `c = s[left]`, when must `formed` (count of satisfied unique target chars) decrement by 1?',
-        codeTemplate: 'val c = s[left]\nwindow[c] = window.getOrDefault(c, 0) - 1\n// When does `formed` drop by 1?',
+        codeTemplate: 'val c = s[left]\nhave[c] = have.getOrDefault(c, 0) - 1\n// When does `formed` drop by 1?',
         options: [
-          'Only when `c in need && window.getOrDefault(c, 0) < need.getValue(c)`',
-          'Whenever `window[c] == 0` for any character `c`',
+          'Only when `c in need && have.getOrDefault(c, 0) < need.getValue(c)`',
+          'Whenever `have[c] == 0` for any character `c`',
           'Every time `left` increments by 1',
-          'Whenever `c in need`, even if `window[c] >= need[c]`'
+          'Whenever `c in need`, even if `have[c] >= need[c]`'
         ],
         correctIndex: 0,
-        explanation: 'If `window` had extra copies of `c` (`window[c] > need[c]`), removing one still keeps `window[c] >= need[c]`. `formed` only drops once `window[c]` falls strictly below `need[c]`.'
+        explanation: 'If `have` had extra copies of `c` (`have[c] > need[c]`), removing one still keeps `have[c] >= need[c]`. `formed` only drops once `have[c]` falls strictly below `need[c]`.'
       },
       {
         id: 'tp-s1-4',
@@ -1098,6 +1136,44 @@
         correctIndex: 0,
         explanation: 'Sorting makes the two-pointer sum directional and places duplicates together. Skipping repeated anchors and pointer values prevents duplicate triplets while keeping the main scan O(n²).'
       },
+      {
+        id: 'tp-s1-15',
+        deck: 'twopointers',
+        stage: 1,
+        type: 'multi',
+        problem: 'Minimum Window Substring',
+        pattern: 'Window Frequency Invariant',
+        goal: 'Use `need` and `have` as frequency maps, and `formed` to count distinct target characters that meet their required frequency.',
+        example: 'For t = "AABC", the window needs two As, one B, and one C.',
+        prompt: 'For target AABC, select all true statements about `need`, `have`, and `formed`:',
+        options: [
+          '`need[\'A\']` is 2 because the target contains two As.',
+          '`have` is a frequency map, so `have[\'A\']` is 2 when the window contains two As.',
+          '`formed` increases once when the window gains its second A; extra As do not increase it again.',
+          'Each A in the window contributes one to `formed`.'
+        ],
+        correctIndices: [0, 1, 2],
+        explanation: '`need` stores required frequencies and `have` stores current window frequencies. `formed` counts distinct required characters that have reached their needs: it increases once when A reaches two copies, not once for every A.'
+      },
+      {
+        id: 'tp-s1-16',
+        deck: 'twopointers',
+        stage: 1,
+        type: 'multi',
+        problem: 'When Is a Variable-Size Sum Window Valid?',
+        pattern: 'Non-Negative Sum · Monotonic Boundaries',
+        goal: 'Find the shortest non-empty contiguous range with sum at least a positive target.',
+        example: 'nums = [2, 1, 3], target = 4 → shortest range [1, 3]',
+        prompt: 'When every number is non-negative, select all true statements about this sliding-window strategy:',
+        options: [
+          'Extending the right boundary cannot decrease the window sum.',
+          'Removing the leftmost value cannot increase the window sum.',
+          'Once the sum reaches target, shrinking from the left can find a shorter valid range.',
+          'The same expand-and-shrink decisions are always safe when negative numbers are allowed.'
+        ],
+        correctIndices: [0, 1, 2],
+        explanation: 'With non-negative values, extending right cannot lower the sum and removing from left cannot raise it, so the boundaries give predictable feedback. Negative values break that monotonic behavior, so the same rule is not generally valid.'
+      },
 
       // --- Stage 2: Chain the Blueprint (Medium) ---
       {
@@ -1150,6 +1226,7 @@
         example: 's = "ADOBECODEBANC", t = "ABC" → "BANC"',
         prompt: 'Chain the full Minimum Window Substring algorithm, including setup and returning the result:',
         steps: [
+          'If `t.isEmpty()`, return `""` immediately',
           'Build the `need` frequency map by counting each character in `t`; set `required = need.size`',
           'Initialize an empty `have` frequency map, `formed = 0`, `left = 0`, `minLen = Int.MAX_VALUE`, and `bestStart = -1`',
           'For each `right` in `s.indices`, let `c = s[right]` and increment `have[c]` with `have.getOrDefault(c, 0) + 1`; if `c` is needed and its count reaches `need[c]`, increment `formed`',
@@ -1251,7 +1328,7 @@
         explanation: 'Because the input is sorted, a value is new exactly when it differs from the last value kept. `read` scans every element while `write` advances only for unique values.'
       },
 
-      // --- Stage 3: Type Cold Syntax (Hard / No-Compiler Boss) ---
+      // --- Stage 3: Write Kotlin syntax (Hard / No-Compiler Boss) ---
       {
         id: 'tp-s3-1',
         deck: 'twopointers',
@@ -1458,7 +1535,7 @@
         id: 'array-two-sum',
         deck: 'arrays',
         title: 'Two Sum',
-        stages: [[{ id: 'ah-s1-4' }, { id: 'ah-s1-6' }], [{ id: 'ah-s2-7' }], [{ id: 'ah-s3-13' }]]
+        stages: [[{ id: 'ah-s1-4' }, { id: 'ah-s1-6' }, { id: 'ah-s1-15' }, { id: 'ah-s1-16' }], [{ id: 'ah-s2-7' }], [{ id: 'ah-s3-13' }]]
       },
       {
         id: 'array-group-anagrams',
@@ -1537,7 +1614,7 @@
         deck: 'twopointers',
         title: 'Minimum Window Substring',
         stages: [
-          [{ id: 'tp-s1-3' }, { id: 'tp-s1-11' }, { id: 'tp-s1-13' }],
+          [{ id: 'tp-s1-3' }, { id: 'tp-s1-11' }, { id: 'tp-s1-13' }, { id: 'tp-s1-15' }, { id: 'tp-s1-16' }],
           [{ id: 'tp-s2-3' }],
           [{ id: 'tp-s3-7' }, { id: 'tp-s3-8' }]
         ]

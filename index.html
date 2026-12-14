@@ -153,13 +153,13 @@
     <div class="max-w-2xl mx-auto mt-3 pt-2.5 border-t border-duo-border/60">
       <div class="grid grid-cols-3 gap-2 text-[11px] sm:text-xs font-extrabold">
         <div id="stage-pill-1" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border border-duo-border bg-duo-card/60 text-slate-400 transition-all">
-          <span>1.</span><span>Spot / Choose</span>
+          <span>1.</span><span>Select</span>
         </div>
         <div id="stage-pill-2" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border border-duo-border bg-duo-card/60 text-slate-400 transition-all">
           <span>2.</span><span>Chain Steps</span>
         </div>
         <div id="stage-pill-3" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border border-duo-border bg-duo-card/60 text-slate-400 transition-all">
-          <span>3.</span><span>Cold Syntax</span>
+          <span>3.</span><span>Write Kotlin</span>
         </div>
       </div>
     </div>
@@ -178,7 +178,7 @@
           </div>
           <h2 class="text-lg sm:text-xl font-extrabold text-white">6-Card Cold-Recall Sprint</h2>
           <p class="text-sm text-slate-300 leading-relaxed">
-            The default sprint links two concepts across choose → chain → type. Pick a stage below to focus all six cards; due reviews return sooner.
+            The default sprint links two concepts across select → chain → write. Pick a stage below to focus all six cards; due reviews return sooner.
           </p>
           <p id="ios-install-hint" class="hidden text-xs text-duo-blue pt-1">
             Add this app: tap Share, then choose “Add to Home Screen”.
@@ -211,7 +211,7 @@
             </button>
             <button type="button" onclick="setStageFilter(1)" data-mode="1"
               class="mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer">
-              Choose
+              Select
             </button>
             <button type="button" onclick="setStageFilter(2)" data-mode="2"
               class="mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer">
@@ -219,7 +219,7 @@
             </button>
             <button type="button" onclick="setStageFilter(3)" data-mode="3"
               class="mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#131F24] text-slate-300 border border-duo-border hover:border-slate-500 transition cursor-pointer">
-              Type
+              Write Code
             </button>
           </div>
         </section>
@@ -357,7 +357,7 @@
 
         <!-- Dynamic Interaction Area -->
         <div id="interaction-area" class="space-y-3 pt-1">
-          <!-- Populated based on type: 'mcq', 'chain', or 'syntax' -->
+          <!-- Populated based on type: 'mcq', 'multi', 'chain', or 'syntax' -->
         </div>
       </div>
     </section>
@@ -535,6 +535,7 @@
       phase: 'answering', // 'answering' | 'feedback'
       // Per-question user input state
       selectedMcqIndex: null,
+      selectedMultiIndices: new Set(),
       chainSelected: [],
       chainShuffledOrder: [],
       sessionSize: 'quick'
@@ -761,7 +762,7 @@
       { deck: 'arrays', code: 'result[i] *= rightProduct', prompt: 'In the suffix pass, should you assign or multiply into result[i]? What is the starting product?', answer: 'Multiply into result[i] so you keep its prefix product. Start the running product at 1, the multiplicative identity.' },
       { deck: 'twopointers', code: 'until vs downTo', prompt: 'Which range excludes its end, and which includes it? What edge case matters before using size - 1?', answer: 'until excludes its end; downTo includes it. Check for an empty collection before starting at size - 1.' },
       { deck: 'twopointers', code: 'while (left < right)', prompt: 'When might a two-pointer loop use < versus <=, and what prevents an infinite loop?', answer: 'Use < when pointers must remain apart and <= when they may meet. Every loop branch must move at least one pointer.' },
-      { deck: 'twopointers', code: 'have / need', prompt: 'For target AABC, what do need[\'A\'] and have represent in Minimum Window Substring?', answer: 'need[\'A\'] is 2. have counts distinct required characters whose window counts meet their needs—not all window characters or total occurrences. When the window gains its second A, have increases once; if it later drops below two As, have decreases once.' },
+      { deck: 'twopointers', code: 'have / need / formed', prompt: 'For target AABC, what do need[\'A\'], have[\'A\'], and formed represent in Minimum Window Substring?', answer: 'need[\'A\'] is 2; have[\'A\'] is the current number of As in the window. formed counts how many distinct required characters have reached their needs. It increases once when the window gains its second A and decreases if shrinking drops the A count below 2. Extra As change have[\'A\'], not formed.' },
       { deck: 'twopointers', code: 'StringBuilder.append(...)', prompt: 'How should you build one string from many pieces inside a loop?', answer: 'Append each piece to a StringBuilder instead of repeatedly copying strings with +.' },
       { deck: 'both', code: 'var vs val', prompt: 'Which declaration should be the default, and when is var needed?', answer: 'Use val by default. Use var only when the variable binding itself must change, such as a pointer or running total.' }
     ];
@@ -1139,6 +1140,7 @@
       const q = state.questions[state.currentIndex];
       state.phase = 'answering';
       state.selectedMcqIndex = null;
+      state.selectedMultiIndices = new Set();
       state.chainSelected = [];
 
       updateProgressBar();
@@ -1163,14 +1165,15 @@
 
       // Stage & Drill Type Badges
       const stageLabels = {
-        1: 'Stage 1 · Pattern Choice',
+        1: 'Stage 1 · Select',
         2: 'Stage 2 · Blueprint',
-        3: 'Stage 3 · Cold Recall'
+        3: 'Stage 3 · Write Kotlin'
       };
       const typeLabels = {
-        mcq: '🎯 Spot & Choose',
+        mcq: '🔘 Select one',
+        multi: '☑️ Select all that apply',
         chain: '🔗 Chain the Steps',
-        syntax: '⌨️ Type Kotlin Syntax'
+        syntax: '⌨️ Write Kotlin'
       };
       document.getElementById('q-stage-badge').textContent = stageLabels[q.stage] || 'Stage 1';
       document.getElementById('q-type-badge').textContent = typeLabels[q.type] || 'Drill';
@@ -1221,6 +1224,8 @@
 
       if (q.type === 'mcq') {
         renderMcq(q, area);
+      } else if (q.type === 'multi') {
+        renderMultiSelect(q, area);
       } else if (q.type === 'syntax') {
         renderSyntax(q, area);
       } else if (q.type === 'chain') {
@@ -1269,6 +1274,49 @@
       });
 
       document.getElementById('primary-action-btn').disabled = false;
+    }
+
+    function renderMultiSelect(q, container) {
+      q._renderedOptions = shuffleArray(q.options.map((text, originalIndex) => ({ text, originalIndex })));
+      const list = document.createElement('div');
+      list.className = 'space-y-3';
+
+      q._renderedOptions.forEach((option, idx) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = `multi-opt-${idx}`;
+        button.setAttribute('aria-pressed', 'false');
+        button.className = 'btn-3d btn-card w-full text-left p-4 rounded-2xl flex items-center gap-3.5 cursor-pointer';
+        button.innerHTML = `
+          <span class="w-7 h-7 rounded-lg border-2 border-duo-border flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="hidden w-4 h-4 text-duo-blue" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12l4 4L19 6" />
+            </svg>
+          </span>
+          <span class="font-mono text-xs sm:text-sm text-slate-100 leading-snug">${escapeHtml(option.text)}</span>
+        `;
+        button.onclick = () => toggleMultiOption(idx);
+        list.appendChild(button);
+      });
+
+      container.appendChild(list);
+    }
+
+    function toggleMultiOption(idx) {
+      if (state.phase !== 'answering') return;
+      AudioFX.tap();
+      if (state.selectedMultiIndices.has(idx)) {
+        state.selectedMultiIndices.delete(idx);
+      } else {
+        state.selectedMultiIndices.add(idx);
+      }
+
+      const button = document.getElementById(`multi-opt-${idx}`);
+      const isSelected = state.selectedMultiIndices.has(idx);
+      button.classList.toggle('selected', isSelected);
+      button.setAttribute('aria-pressed', String(isSelected));
+      button.querySelector('svg').classList.toggle('hidden', !isSelected);
+      document.getElementById('primary-action-btn').disabled = state.selectedMultiIndices.size === 0;
     }
 
     // --- Mode 2: Type the Kotlin Syntax ---
@@ -1452,6 +1500,15 @@
         const chosen = state.selectedMcqIndex !== null ? q._renderedOptions[state.selectedMcqIndex] : null;
         isCorrect = !isSkipped && chosen && chosen.isCorrect;
         correctAnswerDisplay = q.options[q.correctIndex];
+      } else if (q.type === 'multi') {
+        const selectedIndices = [...state.selectedMultiIndices]
+          .map(index => q._renderedOptions[index].originalIndex)
+          .sort((a, b) => a - b);
+        const correctIndices = [...q.correctIndices].sort((a, b) => a - b);
+        isCorrect = !isSkipped &&
+          selectedIndices.length === correctIndices.length &&
+          selectedIndices.every((index, position) => index === correctIndices[position]);
+        correctAnswerDisplay = q.correctIndices.map(index => q.options[index]).join(' · ');
       } else if (q.type === 'syntax') {
         const inputEl = document.getElementById('syntax-input');
         const userVal = normalizeCode(inputEl.value);
@@ -1655,7 +1712,7 @@
       return escaped.replace(/`([^`]+)`/g, '<code class="font-mono text-duo-blue bg-black/30 px-1.5 py-0.5 rounded">$1</code>');
     }
 
-    // Allow pressing Enter during feedback phase to continue, or 1-4 on MCQs
+    // Allow Enter to continue after feedback, or 1-4 to select an option.
     document.addEventListener('keydown', (e) => {
       const drillVisible = !document.getElementById('drill-view').classList.contains('hidden');
       if (!drillVisible) return;
@@ -1668,11 +1725,12 @@
       }
 
       const q = state.questions[state.currentIndex];
-      if (state.phase === 'answering' && q && q.type === 'mcq') {
+      if (state.phase === 'answering' && q && (q.type === 'mcq' || q.type === 'multi')) {
         if (['1', '2', '3', '4'].includes(e.key)) {
           const idx = parseInt(e.key, 10) - 1;
           if (q._renderedOptions && idx < q._renderedOptions.length) {
-            selectMcqOption(idx);
+            if (q.type === 'multi') toggleMultiOption(idx);
+            else selectMcqOption(idx);
           }
         } else if (e.key === 'Enter' && !actionBtn.disabled) {
           e.preventDefault();
