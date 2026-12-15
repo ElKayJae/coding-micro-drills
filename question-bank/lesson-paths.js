@@ -1,0 +1,141 @@
+// Links topic drills into staged lessons.
+const TOPIC_LESSON_PATHS = [
+      {
+        id: 'array-encode-decode',
+        deck: 'arrays',
+        title: 'Encode and Decode Strings',
+        stages: [
+          [{ id: 'ah-s1-14' }],
+          [{ id: 'ah-s2-8' }],
+          [{ id: 'ah-s3-1' }, { id: 'ah-s3-2' }]
+        ]
+      },
+      {
+        id: 'array-valid-anagram',
+        deck: 'arrays',
+        title: 'Valid Anagram',
+        stages: [[{ id: 'ah-s1-1' }], [{ id: 'ah-s2-6' }], [{ id: 'ah-s3-8' }]]
+      },
+      {
+        id: 'array-two-sum',
+        deck: 'arrays',
+        title: 'Two Sum',
+        stages: [[{ id: 'ah-s1-4' }, { id: 'ah-s1-6' }, { id: 'ah-s1-15' }, { id: 'ah-s1-16' }], [{ id: 'ah-s2-7' }], [{ id: 'ah-s3-13' }]]
+      },
+      {
+        id: 'array-group-anagrams',
+        deck: 'arrays',
+        title: 'Group Anagrams',
+        stages: [
+          [{ id: 'ah-s1-2' }, { id: 'ah-s1-8' }],
+          [{ id: 'ah-s2-5' }],
+          [{ id: 'ah-s3-7' }, { id: 'ah-s3-12' }]
+        ]
+      },
+      {
+        id: 'array-product-except-self',
+        deck: 'arrays',
+        title: 'Product of Array Except Self',
+        stages: [
+          [{ id: 'ah-s1-3' }, { id: 'ah-s1-12' }],
+          [{ id: 'ah-s2-3' }],
+          [{ id: 'ah-s3-3' }, { id: 'ah-s3-9' }]
+        ]
+      },
+      {
+        id: 'array-top-k',
+        deck: 'arrays',
+        title: 'Top K Frequent Elements',
+        stages: [
+          [{ id: 'ah-s1-10', variantKey: 'linear-buckets' }],
+          [{ id: 'ah-s2-2' }],
+          [{ id: 'ah-s3-4' }]
+        ]
+      },
+      {
+        id: 'array-subarray-sum',
+        deck: 'arrays',
+        title: 'Count Subarrays With Sum K',
+        stages: [
+          [{ id: 'ah-s1-7' }, { id: 'ah-s1-11' }],
+          [{ id: 'ah-s2-4' }],
+          [{ id: 'ah-s3-5' }, { id: 'ah-s3-6' }, { id: 'ah-s3-10' }]
+        ]
+      },
+      {
+        id: 'array-longest-consecutive',
+        deck: 'arrays',
+        title: 'Longest Consecutive Sequence',
+        stages: [[{ id: 'ah-s1-13' }], [{ id: 'ah-s2-1' }], [{ id: 'ah-s3-11' }]]
+      },
+      {
+        id: 'two-pointer-three-sum',
+        deck: 'twopointers',
+        title: '3Sum',
+        stages: [
+          [{ id: 'tp-s1-4' }, { id: 'tp-s1-14' }],
+          [{ id: 'tp-s2-1' }],
+          [{ id: 'tp-s3-10' }, { id: 'tp-s3-11' }]
+        ]
+      },
+      {
+        id: 'two-pointer-valid-palindrome',
+        deck: 'twopointers',
+        title: 'Valid Palindrome',
+        stages: [
+          [{ id: 'tp-s1-1' }, { id: 'tp-s1-12' }],
+          [{ id: 'tp-s2-7' }],
+          [{ id: 'tp-s3-3' }, { id: 'tp-s3-12' }]
+        ]
+      },
+      {
+        id: 'two-pointer-container-water',
+        deck: 'twopointers',
+        title: 'Container With Most Water',
+        stages: [[{ id: 'tp-s1-2' }], [{ id: 'tp-s2-6' }], [{ id: 'tp-s3-2' }]]
+      },
+      {
+        id: 'two-pointer-min-window',
+        deck: 'twopointers',
+        title: 'Minimum Window Substring',
+        stages: [
+          [{ id: 'tp-s1-3' }, { id: 'tp-s1-11' }, { id: 'tp-s1-13' }, { id: 'tp-s1-15' }, { id: 'tp-s1-16' }],
+          [{ id: 'tp-s2-3' }],
+          [{ id: 'tp-s3-7' }, { id: 'tp-s3-8' }]
+        ]
+      },
+      {
+        id: 'two-pointer-longest-substring',
+        deck: 'twopointers',
+        title: 'Longest Substring Without Repeating Characters',
+        stages: [
+          [
+            { id: 'tp-s1-5' },
+            { id: 'tp-s1-10', variantKey: 'distinct-substring' }
+          ],
+          [{ id: 'tp-s2-2' }],
+          [{ id: 'tp-s3-1' }, { id: 'tp-s3-9' }]
+        ]
+      },
+      {
+        id: 'two-pointer-fixed-window',
+        deck: 'twopointers',
+        title: 'Maximum Sum of a Fixed-Length Window',
+        stages: [
+          [{ id: 'tp-s1-6' }, { id: 'tp-s1-10', variantKey: 'fixed-length-window' }],
+          [{ id: 'tp-s2-4' }],
+          [{ id: 'tp-s3-4' }]
+        ]
+      },
+      {
+        id: 'two-pointer-cycle-detection',
+        deck: 'twopointers',
+        title: 'Detect a Cycle in a Linked List',
+        stages: [[{ id: 'tp-s1-8' }], [{ id: 'tp-s2-5' }], [{ id: 'tp-s3-5' }]]
+      },
+      {
+        id: 'two-pointer-remove-duplicates',
+        deck: 'twopointers',
+        title: 'Remove Duplicates From a Sorted Array',
+        stages: [[{ id: 'tp-s1-7' }], [{ id: 'tp-s2-8' }], [{ id: 'tp-s3-6' }]]
+      }    ];

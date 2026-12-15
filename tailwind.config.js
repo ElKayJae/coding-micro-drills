@@ -1,5 +1,5 @@
 module.exports = {
-  content: ['./index.html', './question-bank.js'],
+  content: ['./index.html', './question-bank.js', './question-bank/**/*.js'],
   darkMode: 'class',
   theme: {
     extend: {
