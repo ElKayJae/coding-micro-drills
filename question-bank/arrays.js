@@ -647,7 +647,8 @@ const ARRAY_DRILLS = [
         example: "When `c = 'b'`, `'b' - 'a'` is 1, so increment `freq[1]` (`a` is index 0, `b` is index 1).",
         prompt: 'Complete the loop body that maps the current character `c` to its zero-based alphabet index and increments that count:',
         codeTemplate: 'val freq = IntArray(26)\nfor (c in s) {\n    ___\n}',
-        answers: ["freq[c - 'a']++"],
+        answers: ["freq[c - 'a']++", "freq[c - 'a'] += 1"],
+        preferredAnswer: "freq[c - 'a']++",
         hint: 'Subtract the character code for lowercase `a` to map `a` to index 0.',
         explanation: 'Here `c` is the current lowercase `Char` from `s`. Character subtraction gives the offset from `a`: for `c = \'b\'`, `c - \'a\'` is 1, so `freq[c - \'a\']++` increments the slot for `b`.'
       },
@@ -694,7 +695,8 @@ const ARRAY_DRILLS = [
         codeTemplate: 'for (num in set) {\n    if (___) {\n        // count this run\n    }\n}',
         answers: [
           'num == Int.MIN_VALUE || num - 1 !in set',
-          'num == Int.MIN_VALUE || (num - 1) !in set'
+          'num == Int.MIN_VALUE || (num - 1) !in set',
+          'num == Int.MIN_VALUE || !set.contains(num - 1)'
         ],
         hint: 'Treat `Int.MIN_VALUE` as a start before checking `num - 1`, which would overflow.',
         explanation: 'The explicit minimum-value guard prevents underflow. Starting a scan only where the predecessor is absent prevents repeatedly walking the same consecutive run.'

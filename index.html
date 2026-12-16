@@ -422,6 +422,16 @@
           <div id="feedback-heading" class="font-extrabold text-base sm:text-lg">
             Spot on!
           </div>
+          <div id="feedback-answer-comparison" class="hidden mt-2 space-y-2">
+            <div id="feedback-user-answer-row" class="hidden space-y-1">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Your answer</div>
+              <code id="feedback-user-answer" class="block rounded-lg bg-black/30 px-2.5 py-1.5 font-mono text-xs text-slate-100 whitespace-pre-wrap break-words"></code>
+            </div>
+            <div id="feedback-preferred-answer-row" class="hidden space-y-1">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-duo-green">Preferred answer</div>
+              <code id="feedback-preferred-answer" class="block rounded-lg bg-black/30 px-2.5 py-1.5 font-mono text-xs text-slate-100 whitespace-pre-wrap break-words"></code>
+            </div>
+          </div>
           <p id="feedback-text" class="text-xs sm:text-sm mt-1 leading-relaxed">
             Explanation text goes here.
           </p>
@@ -1153,6 +1163,8 @@
       const footer = document.getElementById('action-footer');
       footer.className = 'fixed bottom-0 inset-x-0 z-30 border-t-2 border-duo-border bg-[#131F24] transition-colors duration-200';
       document.getElementById('feedback-box').classList.add('hidden');
+      document.getElementById('feedback-answer-comparison').classList.add('hidden');
+      document.getElementById('drill-view').style.paddingBottom = '';
       document.getElementById('skip-btn').classList.remove('hidden');
 
       const actionBtn = document.getElementById('primary-action-btn');
@@ -1498,6 +1510,9 @@
       const q = state.questions[state.currentIndex];
       let isCorrect = false;
       let correctAnswerDisplay = '';
+      let preferredAnswerDisplay = '';
+      let syntaxInput = null;
+      let submittedAnswer = '';
 
       if (q.type === 'mcq') {
         const chosen = state.selectedMcqIndex !== null ? q._renderedOptions[state.selectedMcqIndex] : null;
@@ -1513,12 +1528,14 @@
           selectedIndices.every((index, position) => index === correctIndices[position]);
         correctAnswerDisplay = q.correctIndices.map(index => q.options[index]).join(' · ');
       } else if (q.type === 'syntax') {
-        const inputEl = document.getElementById('syntax-input');
-        const userVal = normalizeCode(inputEl.value);
-        inputEl.disabled = true;
+        syntaxInput = document.getElementById('syntax-input');
+        submittedAnswer = syntaxInput.value;
+        const userVal = normalizeCode(submittedAnswer);
+        syntaxInput.disabled = true;
         // Match Kotlin tokens case-sensitively while ignoring spacing.
         isCorrect = !isSkipped && q.answers.some(ans => normalizeCode(ans) === userVal);
-        correctAnswerDisplay = q.answers[0];
+        preferredAnswerDisplay = q.preferredAnswer || q.answers[0];
+        correctAnswerDisplay = preferredAnswerDisplay;
       } else if (q.type === 'chain') {
         isCorrect = !isSkipped &&
           state.chainSelected.length === q.steps.length &&
@@ -1540,6 +1557,20 @@
       const actionBtn = document.getElementById('primary-action-btn');
 
       feedbackBox.classList.remove('hidden');
+      const showSubmittedSyntax = q.type === 'syntax' && !isCorrect && !isSkipped;
+      const showPreferredSyntax = q.type === 'syntax' && !isSkipped &&
+        (!isCorrect || normalizeCode(submittedAnswer) !== normalizeCode(preferredAnswerDisplay));
+      if (showSubmittedSyntax || showPreferredSyntax) {
+        document.getElementById('feedback-answer-comparison').classList.remove('hidden');
+        document.getElementById('feedback-user-answer-row').classList.toggle('hidden', !showSubmittedSyntax);
+        document.getElementById('feedback-preferred-answer-row').classList.toggle('hidden', !showPreferredSyntax);
+      }
+      if (showSubmittedSyntax) {
+        document.getElementById('feedback-user-answer').textContent = submittedAnswer;
+      }
+      if (showPreferredSyntax) {
+        document.getElementById('feedback-preferred-answer').textContent = preferredAnswerDisplay;
+      }
       actionBtn.disabled = false;
 
       const isLastItem = (state.currentIndex === state.questions.length - 1) && (state.retryQueue.length === 0);
@@ -1610,9 +1641,16 @@
           ? 'Skipped — Added to Retry & Gotchas'
           : (q._isRetry ? 'Missed again — Saved to Gotchas Queue' : 'Compiler would catch that! (Queued for 1x Retry)');
         feedbackText.className = 'text-xs sm:text-sm text-rose-100/90 mt-1 leading-relaxed';
-        feedbackText.innerHTML = `<span class="font-mono font-bold text-white bg-black/30 px-1.5 py-0.5 rounded">Expected: ${escapeHtml(correctAnswerDisplay)}</span><br class="mb-1"/>${escapeHtml(q.explanation)}`;
+        feedbackText.innerHTML = q.type === 'syntax' && !isSkipped
+          ? escapeHtml(q.explanation)
+          : `<span class="font-mono font-bold text-white bg-black/30 px-1.5 py-0.5 rounded">Expected: ${escapeHtml(correctAnswerDisplay)}</span><br class="mb-1"/>${escapeHtml(q.explanation)}`;
 
         actionBtn.className = 'btn-3d btn-red flex-1 sm:flex-initial sm:min-w-[180px] py-3.5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-wider cursor-pointer';
+      }
+
+      document.getElementById('drill-view').style.paddingBottom = `${footer.offsetHeight + 24}px`;
+      if (syntaxInput && !isCorrect && !isSkipped) {
+        syntaxInput.scrollIntoView({ block: 'center', behavior: 'smooth' });
       }
     }
 
