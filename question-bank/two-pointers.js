@@ -451,13 +451,22 @@ const TWO_POINTER_DRILLS = [
         example: 'nums = [-1, 0, 1, 2, -1, -4] → [[-1, -1, 2], [-1, 0, 1]]',
         prompt: 'Chain the O(n²) 3Sum algorithm steps in exact execution order:',
         steps: [
-          'Sort `nums` in-place (`nums.sort()`) and initialize `result = mutableListOf<List<Int>>()`',
-          'For each `i` in `0 until nums.size - 2`, skip if `i > 0 && nums[i] == nums[i - 1]`',
-          'Initialize `var left = i + 1` and `var right = nums.size - 1`',
-          'While `left < right`, compute `sum = nums[i] + nums[left] + nums[right]`',
-          'If `sum < 0`, increment `left`; if `sum > 0`, decrement `right`',
-          'If `sum == 0`, add the triplet, move both pointers inward, and skip adjacent duplicates on each side',
-          'After all anchors are processed, return the result triplets'
+          'Sort the values and create an empty list for unique triplets',
+          'Choose each possible first value, skipping duplicate anchors',
+          'Set two pointers to the remaining range',
+          'While the pointers have not crossed, calculate the three-value sum',
+          'If the sum is too small move the left pointer up; if too large move the right pointer down',
+          'When the sum is zero, save the triplet, move both pointers, and skip duplicate values',
+          'Return the collected triplets after every anchor is processed'
+        ],
+        stepCode: [
+          'nums.sort()\nval result = mutableListOf<List<Int>>()',
+          'for (i in 0 until nums.size - 2) {\n    if (i > 0 && nums[i] == nums[i - 1]) continue',
+          'var left = i + 1\nvar right = nums.size - 1',
+          'while (left < right) {\n    val sum = nums[i] + nums[left] + nums[right]',
+          'if (sum < 0) {\n    left++\n} else if (sum > 0) {\n    right--\n} else {',
+          'result.add(listOf(nums[i], nums[left], nums[right]))\nleft++\nright--\nwhile (left < right && nums[left] == nums[left - 1]) left++\nwhile (left < right && nums[right] == nums[right + 1]) right--\n}',
+          '}\n}\nreturn result'
         ],
         explanation: 'Sorting unlocks O(n) two-pointer convergence per anchor `i` AND makes duplicate triplet skipping as simple as checking `nums[idx] == nums[idx - 1]`.'
       },
@@ -472,10 +481,16 @@ const TWO_POINTER_DRILLS = [
         example: 's = "abcabcbb" → 3 ("abc")',
         prompt: 'Chain the dynamic Sliding Window steps in exact order:',
         steps: [
-          'Initialize `var left = 0`, `var maxLen = 0`, and `val seen = hashSetOf<Char>()`',
-          'Expand `right` across `s.indices`',
-          'While `s[right] in seen`, remove `s[left]` from `seen` and increment `left++`',
-          'Insert `s[right]` into `seen` and update `maxLen = maxOf(maxLen, right - left + 1)`'
+          'Initialize the left boundary, best length, and an empty set of window characters',
+          'Move the right boundary across the string',
+          'While the new character is already in the window, remove from the left and shrink',
+          'Add the new character and update the best window length'
+        ],
+        stepCode: [
+          'var left = 0\nvar maxLen = 0\nval seen = hashSetOf<Char>()',
+          'for (right in s.indices) {',
+          'while (s[right] in seen) {\n    seen.remove(s[left])\n    left++\n}',
+          'seen.add(s[right])\nmaxLen = maxOf(maxLen, right - left + 1)\n}'
         ],
         explanation: 'Shrinking `left` in a `while` loop restores the unique-character invariant BEFORE adding `s[right]` and measuring `right - left + 1`.'
       },
@@ -490,13 +505,22 @@ const TWO_POINTER_DRILLS = [
         example: 's = "ADOBECODEBANC", t = "ABC" → "BANC"',
         prompt: 'Chain the full Minimum Window Substring algorithm, including setup and returning the result:',
         steps: [
-          'If `t.isEmpty()`, return `""` immediately',
-          'Build the `need` frequency map by counting each character in `t`; set `required = need.size`',
-          'Initialize an empty `have` frequency map, `formed = 0`, `left = 0`, `minLen = Int.MAX_VALUE`, and `bestStart = -1`',
-          'For each `right` in `s.indices`, let `c = s[right]` and increment `have[c]` with `have.getOrDefault(c, 0) + 1`; if `c` is needed and its count reaches `need[c]`, increment `formed`',
-          'While `formed == required`, record the current window if `right - left + 1 < minLen`, updating `minLen` and `bestStart`',
-          'Let `c = s[left]`; before removing it, if `c` is needed and `have[c] == need[c]`, decrement `formed`; then decrement `have[c]` and increment `left`',
-          'After the scan, return `""` if `bestStart == -1`; otherwise return `s.substring(bestStart, bestStart + minLen)`'
+          'Return an empty string immediately if the target has no characters',
+          'Count required characters and record how many distinct characters must be matched',
+          'Initialize current-window counts, match tracking, and best-window boundaries',
+          'Expand the right edge, update its character count, and track newly satisfied requirements',
+          'While all requirements are met, save a shorter window if found',
+          'Before shrinking the left edge, detect whether removing that character breaks a requirement',
+          'Return an empty string if no valid window was found; otherwise return the best substring'
+        ],
+        stepCode: [
+          'if (t.isEmpty()) return ""',
+          'val need = mutableMapOf<Char, Int>()\nfor (c in t) need[c] = need.getOrDefault(c, 0) + 1\nval required = need.size',
+          'val have = mutableMapOf<Char, Int>()\nvar formed = 0\nvar left = 0\nvar minLen = Int.MAX_VALUE\nvar bestStart = -1',
+          'for (right in s.indices) {\n    val c = s[right]\n    have[c] = have.getOrDefault(c, 0) + 1\n    if (c in need && have.getValue(c) == need.getValue(c)) formed++',
+          'while (formed == required) {\n    if (right - left + 1 < minLen) {\n        minLen = right - left + 1\n        bestStart = left\n    }',
+          'val outgoing = s[left]\nif (outgoing in need && have.getValue(outgoing) == need.getValue(outgoing)) formed--\nhave[outgoing] = have.getValue(outgoing) - 1\nleft++\n}',
+          '}\nreturn if (bestStart == -1) "" else s.substring(bestStart, bestStart + minLen)'
         ],
         explanation: '`have` starts as an empty frequency map, so every count is incremented from 0. `formed` tracks how many distinct required characters have reached their needed counts. When shrinking the window, check the count before decrementing it; losing a required copy makes the window invalid. Each boundary only moves forward, so the scan is linear.'
       },
@@ -511,10 +535,16 @@ const TWO_POINTER_DRILLS = [
         example: 'nums = [2, 1, 5, 1, 3], k = 3 → 9',
         prompt: 'Chain the efficient fixed-window scan:',
         steps: [
-          'Compute `windowSum` from the first k values',
-          'Set `maxSum = windowSum`',
-          'For each `right` from `k` to the last index, update `windowSum += nums[right] - nums[right - k]`',
-          'Update `maxSum` after each slide'
+          'Sum the first k values to create the initial window',
+          'Use the initial window as the best sum so far',
+          'Slide one position at a time by adding the entering value and removing the leaving value',
+          'Update the best sum after every slide'
+        ],
+        stepCode: [
+          'var windowSum = 0\nfor (i in 0 until k) windowSum += nums[i]',
+          'var maxSum = windowSum',
+          'for (right in k until nums.size) {\n    windowSum += nums[right] - nums[right - k]',
+          'maxSum = maxOf(maxSum, windowSum)\n}\nreturn maxSum'
         ],
         explanation: 'Only two values change when a fixed-size window slides. Reusing the old sum makes the scan O(n) time and O(1) extra space.'
       },
@@ -529,10 +559,16 @@ const TWO_POINTER_DRILLS = [
         example: 'A cycle exists if `slow` and `fast` eventually refer to the same node.',
         prompt: 'Put the Floyd cycle-detection steps in order:',
         steps: [
-          'Initialize `slow` and `fast` at the list head',
-          'While `fast` and `fast.next` exist, move `slow` one link and `fast` two links',
-          'After each move, compare node references; if `slow === fast`, return `true`',
-          'If the loop ends because `fast` or `fast.next` is null, return `false`'
+          'Place both pointers at the list head',
+          'While two safe moves are possible, advance one pointer once and the other twice',
+          'After moving, return true if both pointers reference the same node',
+          'If the fast pointer reaches the end, return false'
+        ],
+        stepCode: [
+          'var slow = head\nvar fast = head',
+          'while (fast != null && fast.next != null) {\n    slow = slow?.next\n    fast = fast.next?.next',
+          'if (slow === fast) return true',
+          '}\nreturn false'
         ],
         explanation: 'The loop guard makes the two-step advance safe. Comparing references detects revisiting the same node even if different nodes contain equal values.'
       },
@@ -547,10 +583,16 @@ const TWO_POINTER_DRILLS = [
         example: 'height = [1, 8, 6, 2, 5, 4, 8, 3, 7] → 49',
         prompt: 'Chain the two-pointer scan. The step that moves a boundary should also explain why that boundary is chosen:',
         steps: [
-          'Initialize `var left = 0`, `var right = height.lastIndex`, and `var maxArea = 0`',
-          'While `left < right`, compute `minOf(height[left], height[right]) * (right - left)` and update `maxArea`',
-          'Move the pointer at the shorter line inward because it limits the area and the width shrinks either way; when heights are equal, either pointer may move',
-          'Return `maxArea` after the pointers meet'
+          'Place pointers at both ends and initialize the best area',
+          'While the pointers have not met, calculate and compare the current area',
+          'Move a shorter boundary inward because it limits height; either boundary may move on a tie',
+          'Return the best area after the pointers meet'
+        ],
+        stepCode: [
+          'var left = 0\nvar right = height.lastIndex\nvar maxArea = 0',
+          'while (left < right) {\n    val area = minOf(height[left], height[right]) * (right - left)\n    maxArea = maxOf(maxArea, area)',
+          'if (height[left] < height[right]) left++ else right--',
+          '}\nreturn maxArea'
         ],
         explanation: 'The shorter line limits the area. Moving the taller line cannot raise that limiting height, while the width shrinks, so only moving a shorter boundary can lead to a better area.'
       },
@@ -565,11 +607,18 @@ const TWO_POINTER_DRILLS = [
         example: 's = "A,bA" → true',
         prompt: 'Chain the in-place palindrome check, including safe pointer bounds:',
         steps: [
-          'Initialize `var left = 0` and `var right = s.lastIndex`',
-          'While `left < right`, move `left` past non-alphanumeric characters',
-          'While `left < right`, move `right` past non-alphanumeric characters',
-          'If the lowercase characters differ, return `false`; otherwise move both pointers inward',
-          'Return `true` when the pointers meet or cross'
+          'Place pointers at both ends of the string',
+          'Move the left pointer past non-alphanumeric characters while bounds remain valid',
+          'Move the right pointer past non-alphanumeric characters while bounds remain valid',
+          'Compare the lowercase characters; reject a mismatch or move both pointers inward',
+          'Accept when the pointers meet or cross'
+        ],
+        stepCode: [
+          'var left = 0\nvar right = s.lastIndex',
+          'while (left < right && !s[left].isLetterOrDigit()) left++',
+          'while (left < right && !s[right].isLetterOrDigit()) right--',
+          'if (s[left].lowercaseChar() != s[right].lowercaseChar()) return false\nleft++\nright--',
+          '}\nreturn true'
         ],
         explanation: 'The boundary checks prevent indexing beyond the remaining range, including when the string contains only punctuation. Comparing lowercase characters avoids constructing a filtered, normalized copy.'
       },
@@ -584,10 +633,16 @@ const TWO_POINTER_DRILLS = [
         example: '[1, 1, 2, 2, 3] → prefix [1, 2, 3], length 3',
         prompt: 'Order the read/write pointer steps, including the empty-array case:',
         steps: [
-          'If `nums` is empty, return `0`; otherwise initialize `var write = 1`',
-          'Scan `read` from index `1` through the end',
-          'When `nums[read] != nums[write - 1]`, copy it to `nums[write]` and increment `write`',
-          'Return `write` as the length of the unique prefix'
+          'Return zero for an empty array; otherwise start the write pointer after the first value',
+          'Scan the remaining values with a read pointer',
+          'When a value differs from the last kept value, copy it forward and advance the write pointer',
+          'Return the write position as the unique-prefix length'
+        ],
+        stepCode: [
+          'if (nums.isEmpty()) return 0\nvar write = 1',
+          'for (read in 1 until nums.size) {',
+          'if (nums[read] != nums[write - 1]) {\n    nums[write] = nums[read]\n    write++\n}',
+          '}\nreturn write'
         ],
         explanation: 'Because the input is sorted, a value is new exactly when it differs from the last value kept. `read` scans every element while `write` advances only for unique values.'
       },

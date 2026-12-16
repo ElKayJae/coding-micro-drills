@@ -317,7 +317,7 @@
           <div class="text-xs font-extrabold uppercase tracking-wider text-duo-amber flex items-center gap-1.5">
             <span>📌</span> Earlier Slip Reminder — Try Again Now
           </div>
-          <p id="retry-reminder-text" class="text-xs sm:text-sm text-amber-100/90 leading-relaxed"></p>
+          <p id="retry-reminder-text" class="text-xs sm:text-sm text-amber-100/90 leading-relaxed whitespace-pre-line"></p>
         </div>
 
         <!-- Structured Problem Context Card (Always Visible) -->
@@ -414,7 +414,7 @@
   <footer id="action-footer" class="hidden fixed bottom-0 inset-x-0 z-30 border-t-2 border-duo-border bg-[#131F24] transition-colors duration-200">
     <div class="max-w-2xl mx-auto px-4 py-4 sm:py-5">
       <!-- Feedback Content (Shown after clicking Check) -->
-      <div id="feedback-box" class="hidden mb-4 flex items-start gap-3 animate-pop">
+      <div id="feedback-box" class="hidden mb-4 max-h-[45vh] overflow-y-auto overscroll-contain pr-1 flex items-start gap-3 animate-pop">
         <div id="feedback-icon" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-lg font-extrabold mt-0.5">
           ✓
         </div>
@@ -435,6 +435,12 @@
           <p id="feedback-text" class="text-xs sm:text-sm mt-1 leading-relaxed">
             Explanation text goes here.
           </p>
+          <div id="feedback-chain-answer" class="hidden mt-3 space-y-3">
+            <section>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-duo-green">Correct order</div>
+              <ol id="feedback-chain-steps" class="mt-1.5 space-y-1.5"></ol>
+            </section>
+          </div>
         </div>
       </div>
 
@@ -1164,6 +1170,7 @@
       footer.className = 'fixed bottom-0 inset-x-0 z-30 border-t-2 border-duo-border bg-[#131F24] transition-colors duration-200';
       document.getElementById('feedback-box').classList.add('hidden');
       document.getElementById('feedback-answer-comparison').classList.add('hidden');
+      document.getElementById('feedback-chain-answer').classList.add('hidden');
       document.getElementById('drill-view').style.paddingBottom = '';
       document.getElementById('skip-btn').classList.remove('hidden');
 
@@ -1540,7 +1547,7 @@
         isCorrect = !isSkipped &&
           state.chainSelected.length === q.steps.length &&
           state.chainSelected.every((val, idx) => val === idx);
-        correctAnswerDisplay = q.steps.map((s, i) => `${i + 1}. ${s}`).join(' → ');
+        correctAnswerDisplay = q.steps.map((step, index) => `${index + 1}. ${step}`).join('\n');
       }
 
       if (!q._isRetry) updateReviewProgress(q.id, Boolean(isCorrect));
@@ -1560,6 +1567,19 @@
       const showSubmittedSyntax = q.type === 'syntax' && !isCorrect && !isSkipped;
       const showPreferredSyntax = q.type === 'syntax' && !isSkipped &&
         (!isCorrect || normalizeCode(submittedAnswer) !== normalizeCode(preferredAnswerDisplay));
+      const chainAnswer = document.getElementById('feedback-chain-answer');
+      chainAnswer.classList.toggle('hidden', q.type !== 'chain');
+      if (q.type === 'chain') {
+        document.getElementById('feedback-chain-steps').innerHTML = q.steps.map((step, index) => `
+          <li class="flex items-start gap-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
+            <span class="w-5 h-5 rounded-md bg-duo-green/20 text-duo-green font-extrabold text-[10px] flex items-center justify-center shrink-0">${index + 1}</span>
+            <div class="min-w-0 flex-1">
+              <div>${formatInlineCode(step)}</div>
+              <pre class="mt-1.5 rounded-lg bg-black/30 px-2.5 py-2 font-mono text-[11px] leading-relaxed text-slate-200 whitespace-pre-wrap break-words"><code>${escapeHtml(q.stepCode[index])}</code></pre>
+            </div>
+          </li>
+        `).join('');
+      }
       if (showSubmittedSyntax || showPreferredSyntax) {
         document.getElementById('feedback-answer-comparison').classList.remove('hidden');
         document.getElementById('feedback-user-answer-row').classList.toggle('hidden', !showSubmittedSyntax);
@@ -1588,7 +1608,7 @@
         feedbackHeading.className = 'font-extrabold text-base sm:text-lg text-duo-green';
         feedbackHeading.textContent = q._isRetry ? 'Retry nailed! Gotcha locked in.' : 'Clean! Zero compiler needed.';
         feedbackText.className = 'text-xs sm:text-sm text-emerald-100/90 mt-1 leading-relaxed';
-        feedbackText.textContent = q.explanation;
+        feedbackText.innerHTML = q.type === 'chain' ? formatInlineCode(q.explanation) : escapeHtml(q.explanation);
 
         actionBtn.className = 'btn-3d btn-green flex-1 sm:flex-initial sm:min-w-[180px] py-3.5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-wider cursor-pointer';
       } else {
@@ -1617,7 +1637,9 @@
           state.retryQueue.push({
             ...q,
             _isRetry: true,
-            _earlierReminder: `Expected: ${correctAnswerDisplay} — ${q.explanation}`
+            _earlierReminder: q.type === 'chain'
+              ? q.explanation
+              : `Expected: ${correctAnswerDisplay} — ${q.explanation}`
           });
         }
 
@@ -1643,7 +1665,9 @@
         feedbackText.className = 'text-xs sm:text-sm text-rose-100/90 mt-1 leading-relaxed';
         feedbackText.innerHTML = q.type === 'syntax' && !isSkipped
           ? escapeHtml(q.explanation)
-          : `<span class="font-mono font-bold text-white bg-black/30 px-1.5 py-0.5 rounded">Expected: ${escapeHtml(correctAnswerDisplay)}</span><br class="mb-1"/>${escapeHtml(q.explanation)}`;
+          : q.type === 'chain'
+            ? formatInlineCode(q.explanation)
+            : `<span class="font-mono font-bold text-white bg-black/30 px-1.5 py-0.5 rounded">Expected: ${escapeHtml(correctAnswerDisplay)}</span><br class="mb-1"/>${escapeHtml(q.explanation)}`;
 
         actionBtn.className = 'btn-3d btn-red flex-1 sm:flex-initial sm:min-w-[180px] py-3.5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-wider cursor-pointer';
       }
@@ -1651,6 +1675,8 @@
       document.getElementById('drill-view').style.paddingBottom = `${footer.offsetHeight + 24}px`;
       if (syntaxInput && !isCorrect && !isSkipped) {
         syntaxInput.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } else if (q.type === 'chain' && !isCorrect && !isSkipped) {
+        document.getElementById('chain-answer-zone').scrollIntoView({ block: 'center', behavior: 'smooth' });
       }
     }
 
@@ -1725,7 +1751,7 @@
           <div class="rounded-xl bg-[#131F24] border border-duo-border p-3.5 space-y-1.5">
             <div class="text-xs font-extrabold uppercase tracking-wider text-duo-amber">${escapeHtml(m.topic)}</div>
             <div class="text-xs text-slate-300">${escapeHtml(m.prompt)}</div>
-            <div class="font-mono text-xs text-duo-green bg-emerald-950/40 border border-emerald-800/40 px-2.5 py-1.5 rounded-lg overflow-x-auto">
+            <div class="font-mono text-xs text-duo-green bg-emerald-950/40 border border-emerald-800/40 px-2.5 py-1.5 rounded-lg whitespace-pre-line break-words overflow-x-auto">
               ✓ ${escapeHtml(m.correctAnswer)}
             </div>
             <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(m.explanation)}</p>

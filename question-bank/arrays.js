@@ -386,12 +386,20 @@ const ARRAY_DRILLS = [
         example: 'nums = [100, 4, 200, 1, 3, 2] → 4 (sequence [1, 2, 3, 4])',
         prompt: 'Chain the expected O(n) algorithm steps in exact execution order:',
         steps: [
-          'Initialize `val set = nums.toHashSet()` and `var maxLen = 0`',
-          'Iterate through each unique `num` in the `HashSet`',
-          'Check `if (num == Int.MIN_VALUE || (num - 1) !in set)` to confirm `num` is the start of a sequence without underflow',
-          'For each start, initialize `curr = num` and `streak = 1`',
-          'Expand upward with `while (curr != Int.MAX_VALUE && (curr + 1) in set)` incrementing `curr` and `streak`',
-          'Update `maxLen = maxOf(maxLen, streak)`'
+          'Build a set of distinct values and initialize the best length',
+          'Visit each distinct value as a possible sequence start',
+          'Start a scan only when the predecessor is absent, guarding against underflow',
+          'Initialize the current value and the run length',
+          'Extend upward while the next value exists, guarding against overflow',
+          'Update the best length with the completed run'
+        ],
+        stepCode: [
+          'val set = nums.toHashSet()\nvar maxLen = 0',
+          'for (num in set) {',
+          'if (num == Int.MIN_VALUE || num - 1 !in set) {',
+          'var curr = num\nvar streak = 1',
+          'while (curr != Int.MAX_VALUE && curr + 1 in set) {\n    curr++\n    streak++\n}',
+          'maxLen = maxOf(maxLen, streak)\n    }\n}'
         ],
         explanation: 'The boundary guards avoid Int overflow. Starting each expansion only where the predecessor is absent makes the total number of HashSet operations O(n); with expected constant-time set operations, the expected runtime is O(n).'
       },
@@ -406,11 +414,18 @@ const ARRAY_DRILLS = [
         example: 'nums = [1, 1, 1, 2, 2, 3], k = 2 → [1, 2]',
         prompt: 'Chain the O(n) Bucket Sort blueprint in exact order:',
         steps: [
-          'Count frequency of each number in a `HashMap<Int, Int>`',
-          'Allocate `buckets = Array<MutableList<Int>>(nums.size + 1) { mutableListOf() }`',
-          'Group each `(num, freq)` entry into `buckets[freq].add(num)`',
-          'Initialize `res = mutableListOf<Int>()`',
-          'Sweep `freq` from `nums.size downTo 1`, collecting numbers until `res.size == k`'
+          'Count how often each distinct number appears',
+          'Create one bucket for each possible frequency',
+          'Place each number in the bucket matching its frequency',
+          'Create an empty result list',
+          'Collect from highest frequency downward until k values are selected'
+        ],
+        stepCode: [
+          'val freq = hashMapOf<Int, Int>()\nfor (num in nums) {\n    freq[num] = freq.getOrDefault(num, 0) + 1\n}',
+          'val buckets = Array(nums.size + 1) { mutableListOf<Int>() }',
+          'for ((num, count) in freq) {\n    buckets[count].add(num)\n}',
+          'val result = mutableListOf<Int>()',
+          'for (count in nums.size downTo 1) {\n    for (num in buckets[count]) {\n        result.add(num)\n        if (result.size == k) return result\n    }\n}\nreturn result'
         ],
         explanation: 'Sizing `buckets` to `nums.size + 1` prevents an out-of-bounds crash when every element in `nums` is identical (frequency == `nums.size`).'
       },
@@ -425,10 +440,16 @@ const ARRAY_DRILLS = [
         example: 'nums = [-1, 1, 0, -3, 3] → [0, 0, 9, 0, 0]',
         prompt: 'Chain the two-pass in-place sweep steps in exact order:',
         steps: [
-          'Initialize `result = IntArray(nums.size)` and `var leftProd = 1`',
-          'Forward pass (`i in nums.indices`): assign `result[i] = leftProd`, then `leftProd *= nums[i]`',
-          'Reset `var rightProd = 1` before starting the reverse sweep',
-          'Backward pass (`i in nums.size - 1 downTo 0`): multiply `result[i] *= rightProd`, then `rightProd *= nums[i]`'
+          'Create the output array and initialize the running prefix product',
+          'Sweep left to right, saving the prefix before including the current value',
+          'Reset the running product before the reverse sweep',
+          'Sweep right to left, combine each saved prefix with the suffix, then extend the suffix'
+        ],
+        stepCode: [
+          'val result = IntArray(nums.size)\nvar leftProd = 1',
+          'for (i in nums.indices) {\n    result[i] = leftProd\n    leftProd *= nums[i]\n}',
+          'var rightProd = 1',
+          'for (i in nums.size - 1 downTo 0) {\n    result[i] *= rightProd\n    rightProd *= nums[i]\n}\nreturn result'
         ],
         explanation: 'Writing `result[i]` BEFORE multiplying `leftProd *= nums[i]` excludes `nums[i]` itself, and `*= rightProd` merges suffix products cleanly.'
       },
@@ -443,10 +464,16 @@ const ARRAY_DRILLS = [
         example: 'nums = [1, 1, 1], k = 2 → 2 blocks: the first two values and the last two values.',
         prompt: 'Put the steps in order so the method counts blocks starting at the first value as well as later blocks:',
         steps: [
-          'Initialize `prefix = 0`, `count = 0`, and `freq = mutableMapOf(0 to 1)`',
-          'For each `num`, update `prefix += num`',
-          'Add `freq.getOrDefault(prefix - k, 0)` to `count`',
-          'Increment the frequency of the current `prefix` in `freq`'
+          'Initialize the running prefix, result count, and a frequency map seeded with the empty prefix',
+          'Extend the running prefix with the next number',
+          'Count earlier prefixes that would make the current range sum to k',
+          'Record the current prefix for later ranges'
+        ],
+        stepCode: [
+          'val freq = mutableMapOf(0 to 1)\nvar prefix = 0\nvar count = 0',
+          'for (num in nums) {\n    prefix += num',
+          'count += freq.getOrDefault(prefix - k, 0)',
+          'freq[prefix] = freq.getOrDefault(prefix, 0) + 1\n}\nreturn count'
         ],
         explanation: 'Seeding prefix 0 once counts blocks that begin at the first element. Query before recording the current total so the empty range at the current position is not counted as a block.'
       },
@@ -461,10 +488,16 @@ const ARRAY_DRILLS = [
         example: '["arc", "car", "elbow", "below"] → two groups',
         prompt: 'Order the steps for grouping with a sorted-character key:',
         steps: [
-          'Create a map from canonical keys to mutable lists of original strings',
-          'For each input string, sort its characters into a stable key',
-          'Use `getOrPut(key) { mutableListOf() }` to retrieve or create the group',
-          'Append the original string to that group'
+          'Create a map from canonical keys to groups of original strings',
+          'For each string, sort its characters to create a canonical key',
+          'Retrieve the matching group or create it if this key is new',
+          'Add the original string to its group'
+        ],
+        stepCode: [
+          'val groups = mutableMapOf<String, MutableList<String>>()',
+          'for (str in strs) {\n    val key = str.toCharArray().sorted().joinToString("")',
+          'val group = groups.getOrPut(key) { mutableListOf() }',
+          'group.add(str)\n}\nreturn groups.values.toList()'
         ],
         explanation: 'The canonical key makes anagrams equal by value while the map accumulates the original strings. Sorting each word costs O(k log k); a fixed-alphabet count key can be O(k) when the input alphabet is constrained.'
       },
@@ -479,11 +512,18 @@ const ARRAY_DRILLS = [
         example: 's = "anagram", t = "nagaram" → true',
         prompt: 'Order the check: return `false` as soon as a count is nonzero, and return `true` only after all 26 counts are zero.',
         steps: [
-          'If `s.length != t.length`, return `false`; otherwise create `freq = IntArray(26)`',
-          'For each character `c` in `s`, increment `freq[c - \'a\']`',
-          'For each character `c` in `t`, decrement `freq[c - \'a\']`',
-          'If any frequency is nonzero, return `false`; otherwise continue checking the remaining slots',
-          'After all 26 frequencies have been checked and are zero, return `true`'
+          'Reject different-length strings; otherwise create 26 character counters',
+          'Increment the counter for each character in the first string',
+          'Decrement the counter for each character in the second string',
+          'Check every counter and reject if any is nonzero',
+          'Accept only after all counters are zero'
+        ],
+        stepCode: [
+          'if (s.length != t.length) return false\nval freq = IntArray(26)',
+          'for (c in s) freq[c - \'a\']++',
+          'for (c in t) freq[c - \'a\']--',
+          'for (count in freq) {\n    if (count != 0) return false\n}',
+          'return true'
         ],
         explanation: 'The lowercase ASCII constraint maps each character to one of 26 slots. The scan must check every slot: a nonzero count means the strings differ, and you can return true only after all 26 counts are zero.'
       },
@@ -498,11 +538,18 @@ const ARRAY_DRILLS = [
         example: 'nums = [2, 7, 11, 15], target = 9 → [0, 1]',
         prompt: 'Chain the one-pass complement lookup, ensuring an element cannot pair with itself:',
         steps: [
-          'Initialize a map from seen values to their indices',
-          'For each index `i`, compute `complement = target - nums[i]`',
-          'If `complement` is already in the map, return its stored index and `i`',
-          'Otherwise store `nums[i]` with index `i`',
-          'If the scan ends without a match, return an empty `IntArray`'
+          'Create a map for values already visited and their indices',
+          'For each position, calculate the value needed to reach the target',
+          'If that value was seen earlier, return both indices',
+          'Otherwise record the current value and its index',
+          'Return an empty result if the scan finds no pair'
+        ],
+        stepCode: [
+          'val seen = hashMapOf<Int, Int>()',
+          'for (i in nums.indices) {\n    val complement = target - nums[i]',
+          'val previousIndex = seen[complement]\nif (previousIndex != null) return intArrayOf(previousIndex, i)',
+          'seen[nums[i]] = i',
+          '}\nreturn intArrayOf()'
         ],
         explanation: 'Look up the complement before storing the current value so the same array position cannot be used twice. The map also retains the earlier index needed for the result.'
       },
@@ -517,12 +564,20 @@ const ARRAY_DRILLS = [
         example: '"4#neet5#co#de" → ["neet", "co#de"]',
         prompt: 'Order the decoder steps so payload delimiters are not mistaken for string boundaries:',
         steps: [
-          'Initialize an empty result list and `i = 0`',
-          'While `i < str.length`, find the next `#` starting from `i`',
-          'Parse the length from `str.substring(i, hashIdx)`',
-          'Read exactly `len` characters after `#` and append that word to the result',
-          'Advance `i` to `hashIdx + 1 + len`',
-          'Return the decoded list after the scan'
+          'Create an empty result list and start the cursor at the first character',
+          'While unread input remains, find the next length delimiter from the cursor',
+          'Parse the length written before the delimiter',
+          'Read exactly that many payload characters and append the decoded string',
+          'Move the cursor past the delimiter and payload',
+          'Return all decoded strings after the scan'
+        ],
+        stepCode: [
+          'val result = mutableListOf<String>()\nvar i = 0',
+          'while (i < str.length) {\n    val hashIdx = str.indexOf(\'#\', i)',
+          'val len = str.substring(i, hashIdx).toInt()',
+          'val start = hashIdx + 1\nresult.add(str.substring(start, start + len))',
+          'i = start + len',
+          '}\nreturn result'
         ],
         explanation: 'The cursor advances by the delimiter plus the declared payload length. Searching for the next separator only begins at the next length header, so `#` characters inside the payload are harmless.'
       },
