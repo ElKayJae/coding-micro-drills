@@ -138,4 +138,47 @@ const TOPIC_LESSON_PATHS = [
         deck: 'twopointers',
         title: 'Remove Duplicates From a Sorted Array',
         stages: [[{ id: 'tp-s1-7' }], [{ id: 'tp-s2-8' }], [{ id: 'tp-s3-6' }]]
-      }    ];
+      },
+      {
+        id: 'stack-valid-parentheses',
+        deck: 'stackbinary',
+        title: 'Valid Parentheses',
+        stages: [[{ id: 'sb-s1-valid-parentheses' }], [{ id: 'sb-s2-valid-parentheses' }], [{ id: 'sb-s3-valid-parentheses' }]]
+      },
+      {
+        id: 'stack-min-stack',
+        deck: 'stackbinary',
+        title: 'Min Stack',
+        stages: [[{ id: 'sb-s1-min-stack' }], [{ id: 'sb-s2-min-stack' }], [{ id: 'sb-s3-min-stack' }]]
+      },
+      {
+        id: 'stack-rpn',
+        deck: 'stackbinary',
+        title: 'Evaluate Reverse Polish Notation',
+        stages: [[{ id: 'sb-s1-rpn' }], [{ id: 'sb-s2-rpn' }], [{ id: 'sb-s3-rpn' }]]
+      },
+      {
+        id: 'stack-daily-temperatures',
+        deck: 'stackbinary',
+        title: 'Daily Temperatures',
+        stages: [[{ id: 'sb-s1-daily-temperatures' }], [{ id: 'sb-s2-daily-temperatures' }], [{ id: 'sb-s3-daily-temperatures' }]]
+      },
+      {
+        id: 'binary-search',
+        deck: 'stackbinary',
+        title: 'Binary Search',
+        stages: [[{ id: 'sb-s1-binary-search' }], [{ id: 'sb-s2-binary-search' }], [{ id: 'sb-s3-binary-search' }]]
+      },
+      {
+        id: 'binary-search-rotated',
+        deck: 'stackbinary',
+        title: 'Search in Rotated Sorted Array',
+        stages: [[{ id: 'sb-s1-rotated-search' }], [{ id: 'sb-s2-rotated-search' }], [{ id: 'sb-s3-rotated-search' }]]
+      },
+      {
+        id: 'binary-search-find-min',
+        deck: 'stackbinary',
+        title: 'Find Minimum in Rotated Sorted Array',
+        stages: [[{ id: 'sb-s1-find-min-rotated' }], [{ id: 'sb-s2-find-min-rotated' }], [{ id: 'sb-s3-find-min-rotated' }]]
+      }
+    ];

@@ -176,9 +176,9 @@
           <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-duo-green">
             <span>🎯</span> Daily Practice • 3-Stage Learning Path
           </div>
-          <h2 class="text-lg sm:text-xl font-extrabold text-white">6-Card Cold-Recall Sprint</h2>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">Covered-Question Sprint</h2>
           <p class="text-sm text-slate-300 leading-relaxed">
-            The default sprint links two concepts across select → chain → write. Pick a stage below to focus all six cards; due reviews return sooner.
+            The default sprint links two covered lessons through select → chain → write. Choose a stage to focus on covered questions from your enabled topics; due reviews return sooner.
           </p>
           <p id="ios-install-hint" class="hidden text-xs text-duo-blue pt-1">
             Add this app: tap Share, then choose “Add to Home Screen”.
@@ -188,8 +188,8 @@
           </p>
         </div>
         <div class="flex flex-col gap-2 shrink-0">
-          <button onclick="startDeck('warmup')" class="btn-3d btn-green px-5 py-3 rounded-2xl font-extrabold text-sm uppercase tracking-wide cursor-pointer">
-            Start 6-Card Sprint
+          <button id="start-daily-practice-btn" onclick="startDeck('warmup')" class="btn-3d btn-green px-5 py-3 rounded-2xl font-extrabold text-sm uppercase tracking-wide cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            Start Daily Sprint
           </button>
           <button id="install-app-button" type="button" class="hidden px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide bg-duo-card border border-duo-border text-slate-200 hover:border-duo-green transition cursor-pointer">
             Install App
@@ -226,7 +226,7 @@
         <section class="space-y-2">
           <div>
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-duo-green">Session length</h3>
-            <p class="text-xs text-slate-400 mt-0.5">For topics: Quick links concepts; Full Topic includes all cards.</p>
+            <p class="text-xs text-slate-400 mt-0.5">For topics: Quick links two covered lessons; Full Topic includes all covered lessons.</p>
           </div>
           <div class="flex flex-wrap gap-1.5" id="session-size-selector">
             <button type="button" onclick="setSessionSize('quick')" data-size="quick"
@@ -241,6 +241,15 @@
         </section>
       </div>
 
+      <section class="rounded-2xl bg-duo-card/80 border border-duo-border p-3.5 sm:p-4 space-y-2">
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-duo-green">Daily practice topics</h3>
+          <p class="text-xs text-slate-400 mt-0.5">The sprint draws only from lessons marked covered in the topics enabled here.</p>
+        </div>
+        <div id="daily-practice-topics" class="flex flex-wrap gap-2"></div>
+        <p id="daily-practice-status" class="text-xs text-slate-400" aria-live="polite"></p>
+      </section>
+
       <!-- Deck Grid -->
       <div>
         <div class="flex items-center justify-between mb-3 px-1">
@@ -251,6 +260,27 @@
           <!-- Rendered by JS -->
         </div>
       </div>
+
+      <section id="question-picker-panel" class="hidden rounded-2xl bg-duo-card/90 border-2 border-duo-blue/50 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 id="question-picker-title" class="text-sm font-extrabold text-duo-blue">Choose questions</h3>
+            <p class="text-xs text-slate-400 mt-1">Mark lessons covered after you study or solve them. Covered lessons are included in the daily sprint; use Practice to run one lesson now.</p>
+          </div>
+          <button type="button" onclick="closeQuestionPicker()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 bg-[#131F24] border border-duo-border hover:border-slate-500">
+            Close
+          </button>
+        </div>
+        <div id="question-picker-list" class="space-y-2"></div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="practice-covered-btn" type="button" onclick="startCoveredLessons()" class="btn-3d btn-green px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wide disabled:opacity-40 disabled:cursor-not-allowed">
+            Practice covered lessons
+          </button>
+          <button type="button" onclick="startAllTopicLessons()" class="px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wide text-slate-200 bg-[#131F24] border border-duo-border hover:border-slate-500">
+            Practice all questions
+          </button>
+        </div>
+      </section>
 
       <!-- Persistent Missed / Gotchas Queue Panel -->
       <div id="missed-queue-panel" class="hidden rounded-2xl bg-duo-card/90 border-2 border-duo-red/50 p-4 sm:p-5 space-y-3 animate-pop">
@@ -478,6 +508,7 @@
 
   <script src="./question-bank/arrays.js"></script>
   <script src="./question-bank/two-pointers.js"></script>
+  <script src="./question-bank/stack-binary.js"></script>
   <script src="./question-bank/lesson-paths.js"></script>
   <script src="./question-bank.js"></script>
 
@@ -496,6 +527,49 @@
 
     function saveMissedGotchas(mapObj) {
       localStorage.setItem('kdrill_missed_gotchas', JSON.stringify(mapObj));
+    }
+
+    const DEFAULT_COVERED_LESSON_IDS = [
+      'array-encode-decode',
+      'array-valid-anagram',
+      'array-two-sum',
+      'array-group-anagrams',
+      'array-product-except-self',
+      'array-top-k',
+      'array-longest-consecutive',
+      'two-pointer-valid-palindrome',
+      'two-pointer-longest-substring',
+      'stack-valid-parentheses',
+      'stack-min-stack'
+    ];
+
+    function loadCoveredLessonIds() {
+      try {
+        const raw = localStorage.getItem('kdrill_covered_lessons');
+        if (!raw) return new Set(DEFAULT_COVERED_LESSON_IDS);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error('Covered lessons must be an array');
+        const knownIds = new Set(LESSON_PATHS.map(path => path.id));
+        return new Set(parsed.filter(id => typeof id === 'string' && knownIds.has(id)));
+      } catch (error) {
+        console.warn('Could not load covered lessons; using the initial coverage list.', error);
+        return new Set(DEFAULT_COVERED_LESSON_IDS);
+      }
+    }
+
+    function loadDailyPracticeDeckIds() {
+      const defaultIds = ['arrays', 'twopointers', 'stackbinary'];
+      try {
+        const raw = localStorage.getItem('kdrill_daily_practice_topics');
+        if (!raw) return new Set(defaultIds);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error('Daily practice topics must be an array');
+        const knownIds = new Set(DECK_META.filter(deck => !['warmup', 'missed'].includes(deck.id)).map(deck => deck.id));
+        return new Set(parsed.filter(id => typeof id === 'string' && knownIds.has(id)));
+      } catch (error) {
+        console.warn('Could not load daily practice topics; using all topics.', error);
+        return new Set(defaultIds);
+      }
     }
 
     function loadReviewProgress() {
@@ -538,10 +612,14 @@
       xp: parseInt(localStorage.getItem('kdrill_xp') || '0', 10),
       streak: Math.max(0, parseInt(localStorage.getItem('kdrill_streak') || '0', 10) || 0),
       completedDecks: JSON.parse(localStorage.getItem('kdrill_completed') || '{}'),
+      coveredLessonIds: loadCoveredLessonIds(),
+      dailyPracticeDeckIds: loadDailyPracticeDeckIds(),
+      questionPickerDeckId: null,
       missedGotchas: loadMissedGotchas(), // { [drillId]: { id, problem, stage, pattern, prompt, gotchaNote, missCount, lastMissedAt } }
       reviewProgress: loadReviewProgress(),
       stageFilter: 'ramp', // 'ramp' (1 -> 2 -> 3) | 1 | 2 | 3
       currentDeckId: null,
+      currentLessonIds: null,
       questions: [],
       retryQueue: [],       // Capped at 1 retry per question id per round
       retriedIds: new Set(),  // Tracks question ids already queued/retried this round
@@ -783,6 +861,10 @@
       { deck: 'twopointers', code: 'while (left < right)', prompt: 'When might a two-pointer loop use < versus <=, and what prevents an infinite loop?', answer: 'Use < when pointers must remain apart and <= when they may meet. Every loop branch must move at least one pointer.' },
       { deck: 'twopointers', code: 'have / need / formed', prompt: 'For target AABC, what do need[\'A\'], have[\'A\'], and formed represent in Minimum Window Substring?', answer: 'need[\'A\'] is 2; have[\'A\'] is the current number of As in the window. formed counts how many distinct required characters have reached their needs. It increases once when the window gains its second A and decreases if shrinking drops the A count below 2. Extra As change have[\'A\'], not formed.' },
       { deck: 'twopointers', code: 'StringBuilder.append(...)', prompt: 'How should you build one string from many pieces inside a loop?', answer: 'Append each piece to a StringBuilder instead of repeatedly copying strings with +.' },
+      { deck: 'stackbinary', code: 'stack.last()', prompt: 'When validating a closer, which opening bracket should it match?', answer: 'The most recent unmatched opener at the top of the stack; checking any earlier opener would ignore nesting order.' },
+      { deck: 'stackbinary', code: 'left + (right - left) / 2', prompt: 'How can you calculate a midpoint without adding two large indices?', answer: 'Use left + (right - left) / 2, which avoids overflow from (left + right) / 2.' },
+      { deck: 'stackbinary', code: 'right = mid', prompt: 'Why can finding a rotated-array minimum keep mid as a candidate?', answer: 'When nums[mid] <= nums[right], mid can itself be the minimum, so right should become mid rather than mid - 1.' },
+      { deck: 'stackbinary', code: 'left / right', prompt: 'When evaluating postfix subtraction or division, what is the pop order?', answer: 'Pop right first, then left; evaluate left operator right.' },
       { deck: 'both', code: 'var vs val', prompt: 'Which declaration should be the default, and when is var needed?', answer: 'Use val by default. Use var only when the variable binding itself must change, such as a pointer or running total.' }
     ];
 
@@ -794,7 +876,7 @@
     }
 
     function getGotchaFocusDeck(dayIndex) {
-      const decks = { arrays: 0, twopointers: 0 };
+      const decks = { arrays: 0, twopointers: 0, stackbinary: 0 };
       for (const [id, item] of Object.entries(state.missedGotchas)) {
         const question = DRILLS.find(drill => drill.id === id);
         if (question && decks[question.deck] !== undefined) {
@@ -811,13 +893,13 @@
       const dueFocus = preferredDeck(decks, dayIndex);
       if (dueFocus) return { deck: dueFocus, source: 'due' };
 
-      return { deck: dayIndex % 2 === 0 ? 'arrays' : 'twopointers', source: 'daily' };
+      return { deck: ['arrays', 'twopointers', 'stackbinary'][dayIndex % 3], source: 'daily' };
     }
 
     function renderKotlinGotchas() {
       const dayIndex = Math.floor(Date.now() / 86400000);
       const focus = getGotchaFocusDeck(dayIndex);
-      const deckLabel = focus.deck === 'arrays' ? 'Arrays & Hashing' : 'Two Pointers & Sliding Window';
+      const deckLabel = DECK_META.find(deck => deck.id === focus.deck)?.title || 'Interview Patterns';
       const missed = Object.values(state.missedGotchas)
         .filter(item => DRILLS.some(question => question.id === item.id && question.deck === focus.deck))
         .sort((a, b) => (b.missCount || 1) - (a.missCount || 1) ||
@@ -887,8 +969,15 @@
       return { path, questions, priority, dueDate };
     }
 
-    function selectLessonCandidates(deckId, count) {
-      const candidates = shuffleArray(LESSON_PATHS.filter(path => path.deck === deckId))
+    function selectLessonCandidates(deckId, count, coveredOnly = false) {
+      const paths = LESSON_PATHS.filter(path =>
+        path.deck === deckId && (!coveredOnly || state.coveredLessonIds.has(path.id))
+      );
+      return selectLessonCandidatesFromPaths(paths, count);
+    }
+
+    function selectLessonCandidatesFromPaths(paths, count) {
+      const candidates = shuffleArray(paths)
         .map(buildLessonCandidate);
       const due = candidates.filter(candidate => candidate.priority === 0);
       const fresh = candidates.filter(candidate => candidate.priority === 1);
@@ -901,6 +990,29 @@
         .sort((a, b) => a.priority - b.priority || a.dueDate.localeCompare(b.dueDate));
       selected.push(...remaining.slice(0, count - selected.length));
       return selected;
+    }
+
+    function selectDailyLessonCandidates(count) {
+      const paths = LESSON_PATHS.filter(path =>
+        state.dailyPracticeDeckIds.has(path.deck) && state.coveredLessonIds.has(path.id)
+      );
+      return selectLessonCandidatesFromPaths(paths, count);
+    }
+
+    function getCoveredDrillIds(deckIds = null) {
+      const coveredPaths = LESSON_PATHS.filter(path =>
+        state.coveredLessonIds.has(path.id) && (!deckIds || deckIds.has(path.deck))
+      );
+      return new Set(coveredPaths.flatMap(path => path.stages.flatMap(stage => stage.map(option => option.id))));
+    }
+
+    function getQuestionsForLessons(deckId, lessonIds) {
+      const selectedIds = new Set(lessonIds);
+      const candidates = LESSON_PATHS
+        .filter(path => path.deck === deckId && selectedIds.has(path.id))
+        .map(buildLessonCandidate);
+      if (state.stageFilter === 'ramp') return interleaveLessonCandidates(candidates);
+      return candidates.map(candidate => candidate.questions[Number(state.stageFilter) - 1]);
     }
 
     function interleaveLessonCandidates(candidates) {
@@ -922,12 +1034,10 @@
 
       if (deckId === 'warmup') {
         if (state.stageFilter === 'ramp') {
-          return interleaveLessonCandidates([
-            ...selectLessonCandidates('arrays', 1),
-            ...selectLessonCandidates('twopointers', 1)
-          ]);
+          return interleaveLessonCandidates(selectDailyLessonCandidates(2));
         }
-        const stagePool = DRILLS.filter(d => d.stage === state.stageFilter);
+        const coveredDrillIds = getCoveredDrillIds(state.dailyPracticeDeckIds);
+        const stagePool = DRILLS.filter(d => d.stage === state.stageFilter && coveredDrillIds.has(d.id));
         if (state.stageFilter === 1) return selectStageOneQuestions(stagePool, 6);
         return selectScheduledQuestions(stagePool, 6);
       }
@@ -950,6 +1060,149 @@
           : selectScheduledQuestions(stagePool, 6);
       }
       return shuffleArray(stagePool);
+    }
+
+    function openQuestionPicker(deckId) {
+      state.questionPickerDeckId = deckId;
+      renderQuestionPicker();
+      const panel = document.getElementById('question-picker-panel');
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function closeQuestionPicker() {
+      state.questionPickerDeckId = null;
+      document.getElementById('question-picker-panel').classList.add('hidden');
+    }
+
+    function renderDailyPracticeTopics() {
+      const container = document.getElementById('daily-practice-topics');
+      const topics = DECK_META.filter(deck => !['warmup', 'missed'].includes(deck.id));
+      container.innerHTML = topics.map(deck => {
+        const checked = state.dailyPracticeDeckIds.has(deck.id);
+        return `
+          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#131F24] border border-duo-border text-xs font-bold text-slate-200 cursor-pointer">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="setDailyPracticeTopic('${deck.id}', this.checked)"
+              class="accent-[#58CC02]">
+            ${escapeHtml(deck.title)}
+          </label>
+        `;
+      }).join('');
+      updateDailyPracticeStatus();
+    }
+
+    function updateDailyPracticeStatus() {
+      const availableCount = LESSON_PATHS.filter(path =>
+        state.dailyPracticeDeckIds.has(path.deck) && state.coveredLessonIds.has(path.id)
+      ).length;
+      const startButton = document.getElementById('start-daily-practice-btn');
+      const status = document.getElementById('daily-practice-status');
+      startButton.disabled = availableCount < 2;
+      status.textContent = availableCount < 2
+        ? 'Mark at least two lessons covered in the enabled topics to start the daily sprint.'
+        : `${availableCount} covered lessons available across the enabled topics.`;
+    }
+
+    function setDailyPracticeTopic(deckId, isEnabled) {
+      if (isEnabled) state.dailyPracticeDeckIds.add(deckId);
+      else state.dailyPracticeDeckIds.delete(deckId);
+      localStorage.setItem('kdrill_daily_practice_topics', JSON.stringify([...state.dailyPracticeDeckIds]));
+      updateDailyPracticeStatus();
+    }
+
+    function saveCoveredLessonIds() {
+      localStorage.setItem('kdrill_covered_lessons', JSON.stringify([...state.coveredLessonIds]));
+    }
+
+    function setLessonCovered(lessonId, isCovered) {
+      if (isCovered) {
+        state.coveredLessonIds.add(lessonId);
+      } else {
+        state.coveredLessonIds.delete(lessonId);
+      }
+      saveCoveredLessonIds();
+      renderQuestionPicker();
+      updateDailyPracticeStatus();
+    }
+
+    function startLesson(lessonId) {
+      const path = LESSON_PATHS.find(item => item.id === lessonId);
+      if (!path) return;
+      startDeck(path.deck, [path.id]);
+    }
+
+    function startCoveredLessons() {
+      if (!state.questionPickerDeckId) return;
+      startCoveredDeck(state.questionPickerDeckId);
+    }
+
+    function startCoveredDeck(deckId) {
+      const coveredIds = LESSON_PATHS
+        .filter(path => path.deck === deckId && state.coveredLessonIds.has(path.id))
+        .map(path => path.id);
+      if (coveredIds.length === 0) {
+        openQuestionPicker(deckId);
+        return;
+      }
+      const lessonIds = state.sessionSize === 'quick'
+        ? selectLessonCandidates(deckId, 2, true).map(candidate => candidate.path.id)
+        : coveredIds;
+      startDeck(deckId, lessonIds);
+    }
+
+    function startAllTopicLessons() {
+      if (!state.questionPickerDeckId) return;
+      const lessonIds = LESSON_PATHS
+        .filter(path => path.deck === state.questionPickerDeckId)
+        .map(path => path.id);
+      if (lessonIds.length === 0) return;
+      startDeck(state.questionPickerDeckId, lessonIds);
+    }
+
+    function renderQuestionPicker() {
+      const panel = document.getElementById('question-picker-panel');
+      const deck = DECK_META.find(item => item.id === state.questionPickerDeckId);
+      const title = document.getElementById('question-picker-title');
+      const list = document.getElementById('question-picker-list');
+      const coveredButton = document.getElementById('practice-covered-btn');
+
+      if (!deck) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      title.textContent = `Choose questions · ${deck.title}`;
+      const paths = LESSON_PATHS.filter(path => path.deck === deck.id);
+      const coveredCount = paths.filter(path => state.coveredLessonIds.has(path.id)).length;
+      list.innerHTML = paths.map(path => {
+        const covered = state.coveredLessonIds.has(path.id);
+        return `
+          <div class="rounded-xl bg-[#131F24] border border-duo-border/80 p-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <span class="min-w-0">
+                <span class="block text-sm font-bold text-white">${escapeHtml(path.title)}</span>
+                <span class="block text-[11px] text-slate-400 mt-0.5">3-stage lesson · ${path.stages.reduce((count, stage) => count + stage.length, 0)} drill cards</span>
+              </span>
+            </div>
+            <div class="flex items-center gap-3">
+              <label class="flex items-center gap-2 text-xs font-bold ${covered ? 'text-duo-green' : 'text-slate-400'} cursor-pointer">
+                <input type="checkbox" ${covered ? 'checked' : ''} onchange="setLessonCovered('${path.id}', this.checked)"
+                  class="accent-[#58CC02]">
+                Covered
+              </label>
+              <button type="button" onclick="startLesson('${path.id}')"
+                class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-duo-blue bg-duo-blue/10 border border-duo-blue/40 hover:bg-duo-blue/20">
+                Practice
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      coveredButton.textContent = state.sessionSize === 'quick'
+        ? `Practice covered (${Math.min(2, coveredCount)} lessons)`
+        : `Practice all covered (${coveredCount})`;
+      coveredButton.disabled = coveredCount === 0;
     }
 
     function renderMissedQueuePanel() {
@@ -1022,8 +1275,8 @@
           const timesDone = state.completedDecks[deck.id] || 0;
 
           return `
-            <button onclick="startDeck('${deck.id}')"
-              class="btn-3d btn-card text-left rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 border-2 ${deck.accent} cursor-pointer">
+            <article
+              class="btn-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 border-2 ${deck.accent}">
               <div class="flex items-start justify-between gap-3">
                 <div class="w-11 h-11 rounded-2xl bg-[#131F24] border border-duo-border flex items-center justify-center text-2xl shrink-0">
                   ${deck.icon}
@@ -1039,10 +1292,22 @@
                 <h4 class="font-extrabold text-base text-white">${deck.title}</h4>
                 <p class="text-xs text-slate-400 mt-1 leading-relaxed">${deck.subtitle}</p>
               </div>
-            </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="startCoveredDeck('${deck.id}')"
+                  class="btn-3d btn-green px-3 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold uppercase tracking-wide cursor-pointer">
+                  Practice covered
+                </button>
+                <button type="button" onclick="openQuestionPicker('${deck.id}')"
+                  class="btn-3d px-3 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-duo-blue bg-duo-blue/10 border border-duo-blue/40 hover:bg-duo-blue/20 cursor-pointer">
+                  Choose questions
+                </button>
+              </div>
+            </article>
           `;
         }).join('');
 
+      renderDailyPracticeTopics();
+      renderQuestionPicker();
       renderMissedQueuePanel();
       renderKotlinGotchas();
     }
@@ -1070,12 +1335,15 @@
       return { ...baseQuestion, ...variant };
     }
 
-    function startDeck(deckId) {
+    function startDeck(deckId, lessonIds = null) {
       AudioFX.tap();
-      const qs = getFilteredDeckQuestions(deckId);
+      const qs = lessonIds
+        ? getQuestionsForLessons(deckId, lessonIds)
+        : getFilteredDeckQuestions(deckId);
       if (!qs || qs.length === 0) return;
 
       state.currentDeckId = deckId;
+      state.currentLessonIds = lessonIds ? [...lessonIds] : null;
       state.questions = qs.map(prepareQuestion);
       state.retryQueue = [];
       state.retriedIds = new Set();
@@ -1101,7 +1369,7 @@
 
     function retryCurrentDeck() {
       if (state.currentDeckId) {
-        startDeck(state.currentDeckId);
+        startDeck(state.currentDeckId, state.currentLessonIds);
       }
     }
 
@@ -1550,6 +1818,14 @@
         correctAnswerDisplay = q.steps.map((step, index) => `${index + 1}. ${step}`).join('\n');
       }
 
+      const clearedMissedGotcha = isCorrect &&
+        state.currentDeckId === 'missed' &&
+        Boolean(state.missedGotchas[q.id]);
+      if (clearedMissedGotcha) {
+        delete state.missedGotchas[q.id];
+        saveMissedGotchas(state.missedGotchas);
+      }
+
       if (!q._isRetry) updateReviewProgress(q.id, Boolean(isCorrect));
 
       state.phase = 'feedback';
@@ -1601,12 +1877,13 @@
         state.correctCount++;
         state.sessionXp += q._isRetry ? 10 : 15;
 
-        // If user nailed a previously missed item on retry or in the Missed deck, optionally keep or reward
         footer.className = 'fixed bottom-0 inset-x-0 z-30 border-t-2 border-duo-green/50 bg-[#14291E] transition-colors duration-200';
         feedbackIcon.className = 'w-9 h-9 rounded-full bg-duo-green text-duo-bg flex items-center justify-center shrink-0 text-lg font-extrabold mt-0.5';
         feedbackIcon.textContent = '✓';
         feedbackHeading.className = 'font-extrabold text-base sm:text-lg text-duo-green';
-        feedbackHeading.textContent = q._isRetry ? 'Retry nailed! Gotcha locked in.' : 'Clean! Zero compiler needed.';
+        feedbackHeading.textContent = clearedMissedGotcha
+          ? 'Recalled! Removed from Missed Queue.'
+          : q._isRetry ? 'Retry nailed! Gotcha locked in.' : 'Clean! Zero compiler needed.';
         feedbackText.className = 'text-xs sm:text-sm text-emerald-100/90 mt-1 leading-relaxed';
         feedbackText.innerHTML = q.type === 'chain' ? formatInlineCode(q.explanation) : escapeHtml(q.explanation);
 

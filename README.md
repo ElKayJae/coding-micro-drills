@@ -1,6 +1,6 @@
 # Coding Micro Drills
 
-A no-build static practice app for Kotlin interview patterns inspired by Blind 75. It currently focuses on Arrays & Hashing and Two Pointers & Sliding Window.
+A no-build static practice app for Kotlin interview patterns inspired by Blind 75. It currently covers Arrays & Hashing, Two Pointers & Sliding Window, and Stacks & Binary Search.
 
 ## Live app
 
@@ -10,7 +10,7 @@ A no-build static practice app for Kotlin interview patterns inspired by Blind 7
 
 For a quick preview, open `index.html` in a browser. To test install/offline behavior, serve the folder from `localhost` (service workers do not run from `file://`).
 
-Quick sessions link two concepts through Stage 1 selection (single-choice or select-all when appropriate), Stage 2 step ordering, and Stage 3 Kotlin syntax recall. The Kotlin gotcha cards rotate daily and focus on missed questions or due reviews when available. Questions you answer correctly return at increasing intervals; missed questions return the next day and can also be practiced from the Missed / Gotchas queue. Progress is stored in this browser on this device.
+Quick sessions link concepts through Stage 1 selection (single-choice or select-all when appropriate), Stage 2 step ordering, and Stage 3 Kotlin syntax recall. Mark lessons covered from **Choose questions**; the daily sprint uses covered lessons only from the enabled topics. The topic picker can also start a single lesson or all lessons in a topic. Topic settings, coverage, and review progress are stored in this browser on this device. The Kotlin gotcha cards rotate daily and focus on missed questions or due reviews when available. Questions you answer correctly return at increasing intervals; missed questions return the next day and can also be practiced from the Missed / Gotchas queue. Correctly answering a question in that queue removes it; you can also mark one mastered manually.
 
 Question content is organized by topic in `question-bank/`; `question-bank.js` combines those drills with the lesson metadata used by the app.
 

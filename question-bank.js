@@ -1,5 +1,5 @@
 // Shared metadata and assembly for the topic question banks.
-const DRILLS = [...ARRAY_DRILLS, ...TWO_POINTER_DRILLS];
+const DRILLS = [...ARRAY_DRILLS, ...TWO_POINTER_DRILLS, ...STACK_BINARY_DRILLS];
 const LESSON_PATHS = TOPIC_LESSON_PATHS;
 
     const DECK_META = [
@@ -20,9 +20,17 @@ const LESSON_PATHS = TOPIC_LESSON_PATHS;
         badgeColor: 'text-duo-purple bg-duo-purple/15'
       },
       {
+        id: 'stackbinary',
+        title: 'Stacks & Binary Search',
+        subtitle: 'Bracket matching, stack design, monotonic stacks, and binary-search boundaries',
+        icon: '📚',
+        accent: 'border-duo-blue/50 hover:border-duo-blue',
+        badgeColor: 'text-duo-blue bg-duo-blue/15'
+      },
+      {
         id: 'warmup',
-        title: '6-Card Cold-Recall Sprint',
-        subtitle: 'One linked concept from each topic: choose the pattern, chain the steps, then type Kotlin syntax',
+        title: 'Daily Covered-Question Sprint',
+        subtitle: 'Two covered lessons: choose the pattern, chain the steps, then type Kotlin syntax',
         icon: '⚡',
         accent: 'border-duo-amber/50 hover:border-duo-amber',
         badgeColor: 'text-duo-amber bg-duo-amber/15'
