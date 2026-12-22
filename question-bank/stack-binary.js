@@ -90,10 +90,10 @@ const STACK_BINARY_DRILLS = [
     example: 'Current top is Entry(value = 2, min = 2); pushing 5 creates Entry(value = 5, min = 2)',
     prompt: 'Chain the steps for `push(value)`:',
     steps: [
-      'Define Entry(value, min), initialize the stack, and begin push(value)',
+      'Define an entry class that stores a value and its saved minimum, initialize the stack, then begin the push operation',
       'Read the top entry’s saved minimum, or use value if the stack is empty',
       'Compute the new entry minimum as the smaller of value and the previous minimum',
-      'Push Entry(value, new minimum) and finish push'
+      'Add an entry with the value and new minimum, then finish the push operation'
     ],
     stepCode: [
       'data class Entry(val value: Int, val min: Int)\nval stack = ArrayDeque<Entry>()\nfun push(value: Int) {',
@@ -332,7 +332,7 @@ const STACK_BINARY_DRILLS = [
     steps: [
       'Initialize inclusive left and right bounds',
       'Compute mid and return it if nums[mid] is target',
-      'If nums[left] <= nums[mid], the left half is sorted',
+      'If the left endpoint value is no greater than the midpoint value, the left half is sorted',
       'Keep the left half only when target lies in [nums[left], nums[mid]); otherwise discard it',
       'If the right half is sorted, keep it only when target lies in (nums[mid], nums[right]]; otherwise discard it',
       'Return -1 if no index remains'

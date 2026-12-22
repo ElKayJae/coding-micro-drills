@@ -565,7 +565,7 @@ const ARRAY_DRILLS = [
         prompt: 'Order the decoder steps so payload delimiters are not mistaken for string boundaries:',
         steps: [
           'Create an empty result list and start the cursor at the first character',
-          'While unread input remains, find the next length delimiter from the cursor',
+          'While the cursor is before the end of the encoded string, find the next length delimiter starting there',
           'Parse the length written before the delimiter',
           'Read exactly that many payload characters and append the decoded string',
           'Move the cursor past the delimiter and payload',
@@ -575,8 +575,8 @@ const ARRAY_DRILLS = [
           'val result = mutableListOf<String>()\nvar i = 0',
           'while (i < str.length) {\n    val hashIdx = str.indexOf(\'#\', i)',
           'val len = str.substring(i, hashIdx).toInt()',
-          'val start = hashIdx + 1\nresult.add(str.substring(start, start + len))',
-          'i = start + len',
+          'val strStart = hashIdx + 1\nresult.add(str.substring(strStart, strStart + len))',
+          'i = strStart + len',
           '}\nreturn result'
         ],
         explanation: 'The cursor advances by the delimiter plus the declared payload length. Searching for the next separator only begins at the next length header, so `#` characters inside the payload are harmless.'
@@ -608,10 +608,10 @@ const ARRAY_DRILLS = [
         goal: 'Advance pointer `i` past the `#` delimiter and the decoded word of length `len` so the next iteration reads the next length header.',
         example: 'i = 0, hashIdx = 1, len = 4 ("4#neet...") → next i = 6',
         prompt: 'Type the exact expression assigned to `i` after adding `word` to `res`:',
-        codeTemplate: 'val word = str.substring(hashIdx + 1, hashIdx + 1 + len)\nres.add(word)\ni = ___',
-        answers: ['hashIdx + 1 + len', 'hashIdx + len + 1'],
-        hint: 'Start at `hashIdx`, skip 1 char for `#`, and skip `len` chars for `word`.',
-        explanation: 'If you forget `+ 1`, `i` lands on the last character of `word` instead of the next integer prefix, crashing `.toInt()`.'
+        codeTemplate: 'val strStart = hashIdx + 1\nval word = str.substring(strStart, strStart + len)\nres.add(word)\ni = ___',
+        answers: ['strStart + len'],
+        hint: 'You already computed the first payload index in `strStart`; add the payload length to get the next header.',
+        explanation: '`strStart` points just after `#`, so `strStart + len` is the index immediately after the payload and the start of the next length header.'
       },
       {
         id: 'ah-s3-3',

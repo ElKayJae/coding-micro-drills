@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kotlin-micro-drills-v3';
+const CACHE_NAME = 'kotlin-micro-drills-v4';
 const APP_SHELL = [
   './index.html',
   './question-bank/arrays.js',
