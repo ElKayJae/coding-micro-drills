@@ -197,7 +197,21 @@ const STACK_BINARY_DRILLS = [
       'The final wait answer for every day'
     ],
     correctIndex: 0,
-    explanation: 'Indices let you compute the day distance. A warmer current day resolves colder unresolved indices from the top.'
+    explanation: 'Indices let you compute day distances. Scanning left to right, the stack is non-increasing by temperature from bottom to top; a warmer current day can resolve multiple colder indices from the top.',
+    variants: [
+      {
+        variantKey: 'right-to-left',
+        prompt: 'When scanning right to left, what should the stack keep after removing future days that cannot be the next warmer day?',
+        options: [
+          'Indices of candidate future days, with temperatures strictly decreasing from bottom to top',
+          'Temperatures alone, in increasing order',
+          'Indices of earlier days that are waiting for a warmer temperature',
+          'Only the nearest day, regardless of its temperature'
+        ],
+        correctIndex: 0,
+        explanation: 'Keep future-day indices so the top gives both its temperature and distance. Remove candidates that are not strictly warmer than the current day.'
+      }
+    ]
   },
   {
     id: 'sb-s2-daily-temperatures',
@@ -223,7 +237,33 @@ const STACK_BINARY_DRILLS = [
       'stack.addLast(i)',
       '}\nreturn answer'
     ],
-    explanation: 'Each index is pushed and popped once, so the algorithm runs in O(n) time and uses O(n) extra space.'
+    explanation: 'For one current day, the while loop may pop and resolve multiple earlier days; each popped index gets its own answer. Each index is pushed and popped once overall, so time is O(n) and extra space is O(n). The stack temperatures are non-increasing from bottom to top.',
+    variants: [
+      {
+        variantKey: 'right-to-left',
+        pattern: 'Monotonic Stack · Prune Future Candidates',
+        goal: 'Scan backward, discarding future days that cannot be the next strictly warmer day.',
+        example: 'temps = [70, 72] → [1, 0]',
+        prompt: 'Chain the backward-scan steps:',
+        steps: [
+          'Create a zero-filled answer array and an empty stack of future-day indices',
+          'Scan indices from the final day back to the first',
+          'Discard stack-top days whose temperatures are no warmer than the current day',
+          'If a candidate remains, record the distance to the nearest warmer day on top',
+          'Push the current index as a candidate for earlier days',
+          'Return the answer; days without a warmer candidate stay zero'
+        ],
+        stepCode: [
+          'val answer = IntArray(temperatures.size)\nval stack = ArrayDeque<Int>()',
+          'for (i in temperatures.lastIndex downTo 0) {',
+          'while (stack.isNotEmpty() && temperatures[i] >= temperatures[stack.last()]) {\n    stack.removeLast()\n}',
+          'if (stack.isNotEmpty()) answer[i] = stack.last() - i',
+          'stack.addLast(i)',
+          '}\nreturn answer'
+        ],
+        explanation: 'The while loop may pop multiple future candidates, but after pruning there is at most one answer write: it answers only the current day using the nearest valid index on top. Removing temperatures less than or equal to the current temperature enforces the strictly-warmer rule; after pushing the current day, stack temperatures are strictly decreasing from bottom to top. Each index is pushed and popped at most once, so time and extra space are O(n).'
+      }
+    ]
   },
   {
     id: 'sb-s3-daily-temperatures',
@@ -238,7 +278,20 @@ const STACK_BINARY_DRILLS = [
     codeTemplate: 'val previous = stack.removeLast()\nanswer[previous] = ___',
     answers: ['i - previous'],
     hint: 'The current day index minus the unresolved day index is the number of days waited.',
-    explanation: 'Use indices rather than temperature differences; the result asks for elapsed days.'
+    explanation: 'Use indices rather than temperature differences; the result asks for elapsed days.',
+    variants: [
+      {
+        variantKey: 'right-to-left',
+        pattern: 'Monotonic Stack · Nearest Warmer Future Index',
+        goal: 'Record the distance from the current day to the nearest warmer future day left on the stack.',
+        example: 'i = 2, warmer index = 5 → wait = 3',
+        prompt: 'Fill in the wait-time assignment when the stack top is the nearest warmer day:',
+        codeTemplate: 'answer[i] = ___',
+        answers: ['stack.last() - i'],
+        hint: 'Subtract the current day index from the future warmer-day index.',
+        explanation: 'The stack stores indices to the right of `i`; the nearest valid warmer day is at the top, so its index minus `i` is the wait.'
+      }
+    ]
   },
   {
     id: 'sb-s1-binary-search',

@@ -164,6 +164,16 @@ const TOPIC_LESSON_PATHS = [
         stages: [[{ id: 'sb-s1-daily-temperatures' }], [{ id: 'sb-s2-daily-temperatures' }], [{ id: 'sb-s3-daily-temperatures' }]]
       },
       {
+        id: 'stack-daily-temperatures-reverse',
+        deck: 'stackbinary',
+        title: 'Daily Temperatures · Right-to-Left Variant',
+        stages: [
+          [{ id: 'sb-s1-daily-temperatures', variantKey: 'right-to-left' }],
+          [{ id: 'sb-s2-daily-temperatures', variantKey: 'right-to-left' }],
+          [{ id: 'sb-s3-daily-temperatures', variantKey: 'right-to-left' }]
+        ]
+      },
+      {
         id: 'binary-search',
         deck: 'stackbinary',
         title: 'Binary Search',
