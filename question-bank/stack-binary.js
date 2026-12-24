@@ -370,7 +370,7 @@ const STACK_BINARY_DRILLS = [
       'The midpoint is always the first element of the right half'
     ],
     correctIndex: 0,
-    explanation: 'With distinct values, one side of mid is ordered. Its endpoint bounds tell you whether target is there; otherwise search the other side.'
+    explanation: 'With distinct values, the rotation break can lie in only one half, so at least one half around mid is sorted. Its endpoint values let you test whether target could lie there; otherwise the target must be in the other half.'
   },
   {
     id: 'sb-s2-rotated-search',
@@ -398,7 +398,7 @@ const STACK_BINARY_DRILLS = [
       '} else {\n    if (target > nums[mid] && target <= nums[right]) left = mid + 1 else right = mid - 1\n}',
       '}\nreturn -1'
     ],
-    explanation: 'Comparing against the sorted half’s inclusive/exclusive boundaries decides which interval can still contain target.'
+    explanation: 'With distinct values, at least one half is sorted. First check nums[mid] and return on a match, so mid is excluded from all later ranges. If nums[left] <= nums[mid], the left half is sorted: target can be there only when nums[left] <= target < nums[mid]. The left endpoint is included, while mid is excluded because it was checked; if target is outside that value range, discard left through mid by setting left = mid + 1. Otherwise the right half is sorted. Keep it only when nums[mid] < target <= nums[right]; mid is excluded and the right endpoint is included. If target is outside that range, discard mid through right by setting right = mid - 1. Each step removes the checked midpoint and at least one half, preserving logarithmic search.'
   },
   {
     id: 'sb-s3-rotated-search',
