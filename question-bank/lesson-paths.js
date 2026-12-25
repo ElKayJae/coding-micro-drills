@@ -204,6 +204,12 @@ const TOPIC_LESSON_PATHS = [
         stages: [[{ id: 'bm-s1-hamming-weight' }], [{ id: 'bm-s2-hamming-weight' }], [{ id: 'bm-s3-hamming-weight' }]]
       },
       {
+        id: 'bit-hamming-weight-unsigned-shift',
+        deck: 'bitmanipulation',
+        title: 'Number of 1 Bits · Unsigned-Shift Variant',
+        stages: [[{ id: 'bm-s1-hamming-weight-unsigned-shift' }], [{ id: 'bm-s2-hamming-weight-unsigned-shift' }], [{ id: 'bm-s3-hamming-weight-unsigned-shift' }]]
+      },
+      {
         id: 'bit-hamming-weight-kernighan',
         deck: 'bitmanipulation',
         title: 'Number of 1 Bits · Clear-Set-Bits Variant',

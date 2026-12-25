@@ -54,7 +54,7 @@ const LESSON_PATHS = TOPIC_LESSON_PATHS;
       {
         id: 'bitmanipulation',
         title: 'Bit Manipulation',
-        subtitle: 'Count set bits with unsigned shifts and Brian Kernighan’s algorithm',
+        subtitle: 'Count set bits with remainder/division, unsigned shifts, and Brian Kernighan’s algorithm',
         icon: '🔢',
         accent: 'border-duo-blue/50 hover:border-duo-blue',
         badgeColor: 'text-duo-blue bg-duo-blue/15'
