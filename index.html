@@ -509,6 +509,8 @@
   <script src="./question-bank/arrays.js"></script>
   <script src="./question-bank/two-pointers.js"></script>
   <script src="./question-bank/stack-binary.js"></script>
+  <script src="./question-bank/linked-lists.js"></script>
+  <script src="./question-bank/bit-manipulation.js"></script>
   <script src="./question-bank/lesson-paths.js"></script>
   <script src="./question-bank.js"></script>
 
@@ -540,17 +542,31 @@
       'two-pointer-valid-palindrome',
       'two-pointer-longest-substring',
       'stack-valid-parentheses',
-      'stack-min-stack'
+      'stack-min-stack',
+      'linked-list-reverse',
+      'bit-hamming-weight'
     ];
 
+    const COMPLETED_COVERAGE_MIGRATION_KEY = 'kdrill_completed_coverage_v1';
     function loadCoveredLessonIds() {
       try {
         const raw = localStorage.getItem('kdrill_covered_lessons');
-        if (!raw) return new Set(DEFAULT_COVERED_LESSON_IDS);
+        if (!raw) {
+          localStorage.setItem(COMPLETED_COVERAGE_MIGRATION_KEY, '1');
+          return new Set(DEFAULT_COVERED_LESSON_IDS);
+        }
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) throw new Error('Covered lessons must be an array');
         const knownIds = new Set(LESSON_PATHS.map(path => path.id));
-        return new Set(parsed.filter(id => typeof id === 'string' && knownIds.has(id)));
+        const coveredIds = new Set(parsed.filter(id => typeof id === 'string' && knownIds.has(id)));
+        if (localStorage.getItem(COMPLETED_COVERAGE_MIGRATION_KEY) !== '1') {
+          for (const id of ['linked-list-reverse', 'bit-hamming-weight']) {
+            if (knownIds.has(id)) coveredIds.add(id);
+          }
+          localStorage.setItem('kdrill_covered_lessons', JSON.stringify([...coveredIds]));
+          localStorage.setItem(COMPLETED_COVERAGE_MIGRATION_KEY, '1');
+        }
+        return coveredIds;
       } catch (error) {
         console.warn('Could not load covered lessons; using the initial coverage list.', error);
         return new Set(DEFAULT_COVERED_LESSON_IDS);
@@ -558,14 +574,24 @@
     }
 
     function loadDailyPracticeDeckIds() {
-      const defaultIds = ['arrays', 'twopointers', 'stackbinary'];
+      const defaultIds = ['arrays', 'twopointers', 'stackbinary', 'linkedlist', 'bitmanipulation'];
       try {
         const raw = localStorage.getItem('kdrill_daily_practice_topics');
-        if (!raw) return new Set(defaultIds);
+        if (!raw) {
+          localStorage.setItem('kdrill_daily_topics_migration_v1', '1');
+          return new Set(defaultIds);
+        }
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) throw new Error('Daily practice topics must be an array');
         const knownIds = new Set(DECK_META.filter(deck => !['warmup', 'missed'].includes(deck.id)).map(deck => deck.id));
-        return new Set(parsed.filter(id => typeof id === 'string' && knownIds.has(id)));
+        const enabledIds = new Set(parsed.filter(id => typeof id === 'string' && knownIds.has(id)));
+        if (localStorage.getItem('kdrill_daily_topics_migration_v1') !== '1') {
+          enabledIds.add('linkedlist');
+          enabledIds.add('bitmanipulation');
+          localStorage.setItem('kdrill_daily_practice_topics', JSON.stringify([...enabledIds]));
+          localStorage.setItem('kdrill_daily_topics_migration_v1', '1');
+        }
+        return enabledIds;
       } catch (error) {
         console.warn('Could not load daily practice topics; using all topics.', error);
         return new Set(defaultIds);

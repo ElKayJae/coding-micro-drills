@@ -190,5 +190,23 @@ const TOPIC_LESSON_PATHS = [
         deck: 'stackbinary',
         title: 'Find Minimum in Rotated Sorted Array',
         stages: [[{ id: 'sb-s1-find-min-rotated' }], [{ id: 'sb-s2-find-min-rotated' }], [{ id: 'sb-s3-find-min-rotated' }]]
+      },
+      {
+        id: 'linked-list-reverse',
+        deck: 'linkedlist',
+        title: 'Reverse Linked List',
+        stages: [[{ id: 'll-s1-reverse-list' }], [{ id: 'll-s2-reverse-list' }], [{ id: 'll-s3-reverse-list' }]]
+      },
+      {
+        id: 'bit-hamming-weight',
+        deck: 'bitmanipulation',
+        title: 'Number of 1 Bits',
+        stages: [[{ id: 'bm-s1-hamming-weight' }], [{ id: 'bm-s2-hamming-weight' }], [{ id: 'bm-s3-hamming-weight' }]]
+      },
+      {
+        id: 'bit-hamming-weight-kernighan',
+        deck: 'bitmanipulation',
+        title: 'Number of 1 Bits · Clear-Set-Bits Variant',
+        stages: [[{ id: 'bm-s1-hamming-weight-kernighan' }], [{ id: 'bm-s2-hamming-weight-kernighan' }], [{ id: 'bm-s3-hamming-weight-kernighan' }]]
       }
     ];

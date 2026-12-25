@@ -30,16 +30,18 @@ const LINKED_LIST_DRILLS = [
     example: '[1→2→3] → [3→2→1]',
     prompt: 'Order the reversal steps:',
     steps: [
-      'Initialize prev to null and curr to head; iterate while curr is not null',
-      'For each iteration, save next = curr.next before overwriting curr.next with prev',
-      'Update prev from curr and move curr to next in preparation for the next step',
-      'Return prev at the end as the new list head'
+      'Initialize prev as null and curr at the head',
+      'While curr is not null, save its next node before changing its link',
+      'Point curr back to prev, then move prev and curr one node forward',
+      'Return prev as the new head after the traversal ends'
     ],
     stepCode: [
-      'var prev: ListNode? = null\nvar curr = head\nwhile (curr != null) {',
-      'val next = curr.next\ncurr.next = prev\nprev = curr\ncurr = next\n}\nreturn prev'
+      'var prev: ListNode? = null\nvar curr = head',
+      'while (curr != null) {\n    val next = curr.next',
+      'curr.next = prev\nprev = curr\ncurr = next\n}',
+      'return prev'
     ],
-    explanation: 'Save next before updating curr.next to keep the traversal path. After each step, prev becomes the new head; return prev when all nodes are reversed.'
+    explanation: 'Save the forward link before reversing it. After each iteration, prev is the reversed prefix and curr is the unprocessed suffix; when curr becomes null, prev is the new head. This also handles an empty list: the loop does not run and null is returned.'
   },
   {
     id: 'll-s3-reverse-list',
@@ -49,11 +51,11 @@ const LINKED_LIST_DRILLS = [
     problem: 'Reverse Linked List',
     pattern: 'Pointer Manipulation · Null Guard and Type Safety',
     goal: 'Implement reverse with typed pointers and proper null handling.',
-    example: 'head = ListNode(1; ListNode(2; ListNode(3; null)) → result head points to ListNode(3)',
-    prompt: 'Type the complete Kotlin function that reverses a linked list:',
-    codeTemplate: 'fun reverseList(head: ListNode?): ListNode? {\n    var curr = head\n    var prev: ListNode? = ___\n    while (curr != null) {\n        val next = ___\n        curr.next = ___\n        prev = ___\n        curr = ___\n    }\n    return ___\n}',
-    answers: ['null', 'curr.next', 'prev', 'curr', 'next', 'prev'],
-    hint: 'Initialize prev to null. Save curr.next before modifying it. Update prev from curr, and move curr to next. Return prev as the new head.',
-    explanation: 'Type both pointers with ListNode?. Initialize prev to null; type prev correctly to avoid compiler errors like Nothing?. Iterate safely while curr is not null; return prev as the new head.'
+    example: 'At the start, there is no previous node, so prev is null.',
+    prompt: 'Complete the declaration so prev can point to a ListNode or null:',
+    codeTemplate: 'var prev: ListNode? = ___',
+    answers: ['null'],
+    hint: 'Before processing the head, the reversed prefix is empty.',
+    explanation: 'The explicit ListNode? type allows prev to hold null initially and a node after the first iteration, avoiding inference as Nothing?.'
   }
 ];

@@ -1,5 +1,5 @@
-// Shared metadata and assembly for the topic question banks (arrays, two pointers, linked list).
-const DRILLS = [...ARRAY_DRILLS, ...TWO_POINTER_DRILLS, ...LINKED_LIST_DRILLS];
+// Shared metadata and assembly for the topic question banks.
+const DRILLS = [...ARRAY_DRILLS, ...TWO_POINTER_DRILLS, ...STACK_BINARY_DRILLS, ...LINKED_LIST_DRILLS, ...BIT_MANIPULATION_DRILLS];
 const LESSON_PATHS = TOPIC_LESSON_PATHS;
 
     const DECK_META = [
@@ -50,5 +50,13 @@ const LESSON_PATHS = TOPIC_LESSON_PATHS;
         icon: '🔗',
         accent: 'border-duo-purple/50 hover:border-duo-purple',
         badgeColor: 'text-duo-purple bg-duo-purple/15'
+      },
+      {
+        id: 'bitmanipulation',
+        title: 'Bit Manipulation',
+        subtitle: 'Count set bits with unsigned shifts and Brian Kernighan’s algorithm',
+        icon: '🔢',
+        accent: 'border-duo-blue/50 hover:border-duo-blue',
+        badgeColor: 'text-duo-blue bg-duo-blue/15'
       }
     ];

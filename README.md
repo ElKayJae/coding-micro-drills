@@ -1,6 +1,6 @@
 # Coding Micro Drills
 
-A no-build static practice app for Kotlin interview patterns inspired by Blind 75. It currently covers Arrays & Hashing, Two Pointers & Sliding Window, and Stacks & Binary Search.
+A no-build static practice app for Kotlin interview patterns inspired by Blind 75. It currently covers Arrays & Hashing, Two Pointers & Sliding Window, Stacks & Binary Search, Linked Lists, and Bit Manipulation.
 
 ## Live app
 
