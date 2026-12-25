@@ -1,5 +1,5 @@
-// Shared metadata and assembly for the topic question banks.
-const DRILLS = [...ARRAY_DRILLS, ...TWO_POINTER_DRILLS, ...STACK_BINARY_DRILLS];
+// Shared metadata and assembly for the topic question banks (arrays, two pointers, linked list).
+const DRILLS = [...ARRAY_DRILLS, ...TWO_POINTER_DRILLS, ...LINKED_LIST_DRILLS];
 const LESSON_PATHS = TOPIC_LESSON_PATHS;
 
     const DECK_META = [
@@ -42,5 +42,13 @@ const LESSON_PATHS = TOPIC_LESSON_PATHS;
         icon: '🔁',
         accent: 'border-duo-red/50 hover:border-duo-red',
         badgeColor: 'text-duo-red bg-duo-red/15'
+      },
+      {
+        id: 'linkedlist',
+        title: 'Linked List & Pointers',
+        subtitle: 'Pointer manipulation with null guards and iteration, reversing a singly linked list',
+        icon: '🔗',
+        accent: 'border-duo-purple/50 hover:border-duo-purple',
+        badgeColor: 'text-duo-purple bg-duo-purple/15'
       }
     ];
