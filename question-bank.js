@@ -46,7 +46,7 @@ const LESSON_PATHS = TOPIC_LESSON_PATHS;
       {
         id: 'linkedlist',
         title: 'Linked List & Pointers',
-        subtitle: 'Linked-list pointer techniques: reverse, reorder, and merge sorted lists',
+        subtitle: 'Linked-list pointer techniques: reverse, reorder, merge, and remove from the end',
         icon: '🔗',
         accent: 'border-duo-purple/50 hover:border-duo-purple',
         badgeColor: 'text-duo-purple bg-duo-purple/15'

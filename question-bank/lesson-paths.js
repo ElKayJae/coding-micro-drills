@@ -210,6 +210,12 @@ const TOPIC_LESSON_PATHS = [
         stages: [[{ id: 'll-s1-merge-two-sorted-lists' }], [{ id: 'll-s2-merge-two-sorted-lists' }], [{ id: 'll-s3-merge-two-sorted-lists' }]]
       },
       {
+        id: 'linked-list-remove-nth-from-end',
+        deck: 'linkedlist',
+        title: 'Remove Nth Node From End of List',
+        stages: [[{ id: 'll-s1-remove-nth-from-end' }], [{ id: 'll-s2-remove-nth-from-end' }], [{ id: 'll-s3-remove-nth-from-end' }]]
+      },
+      {
         id: 'bit-hamming-weight',
         deck: 'bitmanipulation',
         title: 'Number of 1 Bits',

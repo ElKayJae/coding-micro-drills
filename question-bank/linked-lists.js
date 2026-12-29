@@ -175,5 +175,63 @@ const LINKED_LIST_DRILLS = [
     answers: ['?:'],
     hint: 'Use Kotlin’s Elvis operator to select the non-null remaining list.',
     explanation: 'The Elvis expression chooses curr1 when non-null, otherwise curr2. The remaining nodes are already sorted, so no additional loop is needed.'
+  },
+  {
+    id: 'll-s1-remove-nth-from-end',
+    deck: 'linkedlist',
+    stage: 1,
+    type: 'mcq',
+    problem: 'Remove Nth Node From End of List',
+    pattern: 'Two Pointers · Dummy Head',
+    goal: 'Remove the nth node from the end in one pass.',
+    example: '[1→2→3→4→5], n = 2 → [1→2→3→5]',
+    prompt: 'Why add a dummy node before the original head?',
+    options: [
+      'It gives the predecessor of the head a node, so removing the original head uses the same rewiring',
+      'It stores the list length so the fast pointer can skip traversal',
+      'It makes the list circular while the pointers move',
+      'It copies the first node so its value is preserved'
+    ],
+    correctIndex: 0,
+    explanation: 'If the target is the original head, its predecessor would otherwise be missing. A dummy predecessor lets the same slow.next rewiring handle every removal position.'
+  },
+  {
+    id: 'll-s2-remove-nth-from-end',
+    deck: 'linkedlist',
+    stage: 2,
+    type: 'chain',
+    problem: 'Remove Nth Node From End of List',
+    pattern: 'Two Pointers · Fixed Gap',
+    goal: 'Use a dummy node and a fixed fast/slow gap to locate the target predecessor in one pass.',
+    example: 'When fast reaches the last node, slow is immediately before the node to remove.',
+    prompt: 'Order the one-pass removal steps:',
+    steps: [
+      'Link a dummy node before head and initialize both pointers at dummy',
+      'Advance fast by n links to establish the gap',
+      'Move fast and slow together until fast reaches the last node',
+      'Skip slow.next, then return dummy.next'
+    ],
+    stepCode: [
+      'val dummyHead = ListNode(0)\ndummyHead.next = head\nvar slow: ListNode? = dummyHead\nvar fast: ListNode? = dummyHead',
+      'for (i in 0 until n) {\n    fast = fast?.next\n}\nif (fast == null) return head',
+      'while (fast?.next != null) {\n    slow = slow?.next\n    fast = fast.next\n}',
+      'slow?.next = slow?.next?.next\nreturn dummyHead.next'
+    ],
+    explanation: 'The fast pointer stays n nodes ahead. When it reaches the last node, slow is the predecessor of the nth node from the end. The dummy node also makes deleting the original head uniform. Time is O(L), with O(1) extra space.'
+  },
+  {
+    id: 'll-s3-remove-nth-from-end',
+    deck: 'linkedlist',
+    stage: 3,
+    type: 'syntax',
+    problem: 'Remove Nth Node From End of List',
+    pattern: 'Kotlin · Nullable Pointer Rewire',
+    goal: 'Bypass the target node by linking its predecessor to its successor.',
+    example: 'If slow is the predecessor, bypass slow.next to remove that node.',
+    prompt: 'Complete the safe link to the node after the one being removed:',
+    codeTemplate: 'slow?.next = ___',
+    answers: ['slow?.next?.next'],
+    hint: 'Follow the successor link twice, accounting for nullable nodes.',
+    explanation: 'Assigning the node after `slow.next` to `slow.next` skips the target. Safe calls keep the pointer update null-safe.'
   }
 ];
