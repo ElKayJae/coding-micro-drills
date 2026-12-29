@@ -213,7 +213,7 @@ const LINKED_LIST_DRILLS = [
     ],
     stepCode: [
       'val dummyHead = ListNode(0)\ndummyHead.next = head\nvar slow: ListNode? = dummyHead\nvar fast: ListNode? = dummyHead',
-      'for (i in 0 until n) {\n    fast = fast?.next\n}\nif (fast == null) return head',
+      'for (i in 0 until n) {\n    fast = fast?.next\n}\nif (fast == null) return dummyHead.next',
       'while (fast?.next != null) {\n    slow = slow?.next\n    fast = fast.next\n}',
       'slow?.next = slow?.next?.next\nreturn dummyHead.next'
     ],
