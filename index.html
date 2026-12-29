@@ -544,27 +544,38 @@
       'stack-valid-parentheses',
       'stack-min-stack',
       'linked-list-reverse',
+      'linked-list-reorder',
+      'linked-list-merge-two-sorted',
       'bit-hamming-weight'
     ];
 
-    const COMPLETED_COVERAGE_MIGRATION_KEY = 'kdrill_completed_coverage_v1';
+    const COMPLETED_COVERAGE_MIGRATION_V1_KEY = 'kdrill_completed_coverage_v1';
+    const COMPLETED_COVERAGE_MIGRATION_V2_KEY = 'kdrill_completed_coverage_v2';
     function loadCoveredLessonIds() {
       try {
         const raw = localStorage.getItem('kdrill_covered_lessons');
         if (!raw) {
-          localStorage.setItem(COMPLETED_COVERAGE_MIGRATION_KEY, '1');
+          localStorage.setItem(COMPLETED_COVERAGE_MIGRATION_V1_KEY, '1');
+          localStorage.setItem(COMPLETED_COVERAGE_MIGRATION_V2_KEY, '1');
           return new Set(DEFAULT_COVERED_LESSON_IDS);
         }
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) throw new Error('Covered lessons must be an array');
         const knownIds = new Set(LESSON_PATHS.map(path => path.id));
         const coveredIds = new Set(parsed.filter(id => typeof id === 'string' && knownIds.has(id)));
-        if (localStorage.getItem(COMPLETED_COVERAGE_MIGRATION_KEY) !== '1') {
+        if (localStorage.getItem(COMPLETED_COVERAGE_MIGRATION_V1_KEY) !== '1') {
           for (const id of ['linked-list-reverse', 'bit-hamming-weight']) {
             if (knownIds.has(id)) coveredIds.add(id);
           }
           localStorage.setItem('kdrill_covered_lessons', JSON.stringify([...coveredIds]));
-          localStorage.setItem(COMPLETED_COVERAGE_MIGRATION_KEY, '1');
+          localStorage.setItem(COMPLETED_COVERAGE_MIGRATION_V1_KEY, '1');
+        }
+        if (localStorage.getItem(COMPLETED_COVERAGE_MIGRATION_V2_KEY) !== '1') {
+          for (const id of ['linked-list-reorder', 'linked-list-merge-two-sorted']) {
+            if (knownIds.has(id)) coveredIds.add(id);
+          }
+          localStorage.setItem('kdrill_covered_lessons', JSON.stringify([...coveredIds]));
+          localStorage.setItem(COMPLETED_COVERAGE_MIGRATION_V2_KEY, '1');
         }
         return coveredIds;
       } catch (error) {

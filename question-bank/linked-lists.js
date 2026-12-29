@@ -57,5 +57,123 @@ const LINKED_LIST_DRILLS = [
     answers: ['null'],
     hint: 'Before processing the head, the reversed prefix is empty.',
     explanation: 'The explicit ListNode? type allows prev to hold null initially and a node after the first iteration, avoiding inference as Nothing?.'
+  },
+  {
+    id: 'll-s1-reorder-list',
+    deck: 'linkedlist',
+    stage: 1,
+    type: 'mcq',
+    problem: 'Reorder List',
+    pattern: 'Fast / Slow Pointers · Reverse and Weave',
+    goal: 'Reorder a singly linked list in-place as L0 → Ln → L1 → Ln-1 → …',
+    example: '[1→2→3→4] → [1→4→2→3]',
+    prompt: 'After finding the midpoint and reversing the second half, how should the two halves be combined?',
+    options: [
+      'Alternately splice one node from the reversed second half between nodes of the first half',
+      'Append the reversed second half after the first half unchanged',
+      'Copy all values into an array and rebuild the list',
+      'Sort both halves before joining them'
+    ],
+    correctIndex: 0,
+    explanation: 'Reordering is an in-place weave: save each half’s next pointer, link a node from the reversed second half after the current first-half node, then advance both pointers.'
+  },
+  {
+    id: 'll-s2-reorder-list',
+    deck: 'linkedlist',
+    stage: 2,
+    type: 'chain',
+    problem: 'Reorder List',
+    pattern: 'Fast / Slow Pointers · Reverse and Weave',
+    goal: 'Find the midpoint, reverse the latter half, and weave the two halves in-place.',
+    example: '[1→2→3→4→5] → [1→5→2→4→3]',
+    prompt: 'Order the in-place reorder steps:',
+    steps: [
+      'Return immediately for a list with fewer than two nodes',
+      'Advance slow by one and fast by two until fast reaches the end',
+      'Detach the second half after slow',
+      'Reverse the detached half by saving each next node before changing its link',
+      'Save both next nodes before alternating links from the two halves'
+    ],
+    stepCode: [
+      'if (head == null || head.next == null) return',
+      'while (fast != null && fast.next != null) {\n    slow = slow?.next\n    fast = fast.next?.next\n}',
+      'var secondHead = slow?.next\nslow?.next = null',
+      'var prev: ListNode? = null\nvar curr = secondHead\nwhile (curr != null) {\n    val next = curr.next\n    curr.next = prev\n    prev = curr\n    curr = next\n}\nsecondHead = prev',
+      'var first = head\nvar second = prev\nwhile (second != null) {\n    val firstNext = first?.next\n    val secondNext = second.next\n    first?.next = second\n    second.next = firstNext\n    first = firstNext\n    second = secondNext\n}'
+    ],
+    explanation: 'The midpoint split leaves the first half at least as long as the second. Reversing the second half puts its desired order at the front; alternating nodes then produces the required arrangement. Saving next references before rewiring prevents losing either remainder. Time is O(n), with O(1) extra space.'
+  },
+  {
+    id: 'll-s3-reorder-list',
+    deck: 'linkedlist',
+    stage: 3,
+    type: 'syntax',
+    problem: 'Reorder List',
+    pattern: 'Pointer Manipulation · Save Before Splicing',
+    goal: 'Preserve the rest of the first half before connecting its current node to the second half.',
+    example: 'Before first.next is overwritten, keep the original successor so traversal can continue.',
+    prompt: 'Complete the saved first-half successor:',
+    codeTemplate: 'val firstNext = first?.___',
+    answers: ['next'],
+    hint: 'Read the link that currently points to the next node in the first half.',
+    explanation: 'Save `first.next` before linking `first` to a node from the reversed half. The saved pointer lets the weave continue through the remaining first-half nodes.'
+  },
+  {
+    id: 'll-s1-merge-two-sorted-lists',
+    deck: 'linkedlist',
+    stage: 1,
+    type: 'mcq',
+    problem: 'Merge Two Sorted Lists',
+    pattern: 'Dummy Node · Tail Pointer',
+    goal: 'Merge two sorted linked lists by reusing their nodes.',
+    example: '[1→2→4] + [1→3→4] → [1→1→2→3→4→4]',
+    prompt: 'What should the tail pointer do after linking the smaller current node?',
+    options: [
+      'Advance to that linked node, then advance the corresponding input pointer',
+      'Stay at the dummy node until both lists end',
+      'Advance both input pointers together regardless of their values',
+      'Allocate a copy of the node and leave both input pointers unchanged'
+    ],
+    correctIndex: 0,
+    explanation: 'The tail always marks the last node in the merged prefix. Link the smaller current node, then move tail and only that source list’s pointer forward.'
+  },
+  {
+    id: 'll-s2-merge-two-sorted-lists',
+    deck: 'linkedlist',
+    stage: 2,
+    type: 'chain',
+    problem: 'Merge Two Sorted Lists',
+    pattern: 'Dummy Node · Tail Pointer',
+    goal: 'Build the merged list in sorted order and append the unconsumed suffix.',
+    example: 'When either list ends, the other remaining suffix is already sorted.',
+    prompt: 'Order the iterative merge steps:',
+    steps: [
+      'Create a dummy node and set tail to it; keep working pointers for both heads',
+      'Repeat while both working pointers refer to nodes',
+      'Link the smaller current node after tail, then advance tail and only that source pointer',
+      'Attach the remaining suffix and return the node after dummy'
+    ],
+    stepCode: [
+      'val dummy = ListNode(Int.MIN_VALUE)\nvar tail = dummy\nvar curr1 = list1\nvar curr2 = list2',
+      'while (curr1 != null && curr2 != null) {',
+      'if (curr1.`val` <= curr2.`val`) {\n    tail.next = curr1\n    tail = curr1\n    curr1 = curr1.next\n} else {\n    tail.next = curr2\n    tail = curr2\n    curr2 = curr2.next\n}',
+      '}\ntail.next = curr1 ?: curr2\nreturn dummy.next'
+    ],
+    explanation: 'The dummy node simplifies initialization, while tail maintains the merged list’s end. Since each input is already sorted, when one list empties its remaining suffix can be attached directly. Time is O(m+n); extra space is O(1) when reusing nodes.'
+  },
+  {
+    id: 'll-s3-merge-two-sorted-lists',
+    deck: 'linkedlist',
+    stage: 3,
+    type: 'syntax',
+    problem: 'Merge Two Sorted Lists',
+    pattern: 'Kotlin · Nullable Tail Splice',
+    goal: 'Attach whichever sorted suffix still has nodes after the main comparison loop.',
+    example: 'If curr1 is null, use curr2; otherwise use curr1.',
+    prompt: 'Complete the nullable fallback expression:',
+    codeTemplate: 'tail.next = curr1 ___ curr2',
+    answers: ['?:'],
+    hint: 'Use Kotlin’s Elvis operator to select the non-null remaining list.',
+    explanation: 'The Elvis expression chooses curr1 when non-null, otherwise curr2. The remaining nodes are already sorted, so no additional loop is needed.'
   }
 ];

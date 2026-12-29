@@ -198,6 +198,18 @@ const TOPIC_LESSON_PATHS = [
         stages: [[{ id: 'll-s1-reverse-list' }], [{ id: 'll-s2-reverse-list' }], [{ id: 'll-s3-reverse-list' }]]
       },
       {
+        id: 'linked-list-reorder',
+        deck: 'linkedlist',
+        title: 'Reorder List',
+        stages: [[{ id: 'll-s1-reorder-list' }], [{ id: 'll-s2-reorder-list' }], [{ id: 'll-s3-reorder-list' }]]
+      },
+      {
+        id: 'linked-list-merge-two-sorted',
+        deck: 'linkedlist',
+        title: 'Merge Two Sorted Lists',
+        stages: [[{ id: 'll-s1-merge-two-sorted-lists' }], [{ id: 'll-s2-merge-two-sorted-lists' }], [{ id: 'll-s3-merge-two-sorted-lists' }]]
+      },
+      {
         id: 'bit-hamming-weight',
         deck: 'bitmanipulation',
         title: 'Number of 1 Bits',

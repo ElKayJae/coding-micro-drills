@@ -46,7 +46,7 @@ const LESSON_PATHS = TOPIC_LESSON_PATHS;
       {
         id: 'linkedlist',
         title: 'Linked List & Pointers',
-        subtitle: 'Pointer manipulation with null guards and iteration, reversing a singly linked list',
+        subtitle: 'Linked-list pointer techniques: reverse, reorder, and merge sorted lists',
         icon: '🔗',
         accent: 'border-duo-purple/50 hover:border-duo-purple',
         badgeColor: 'text-duo-purple bg-duo-purple/15'
