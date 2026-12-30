@@ -432,7 +432,7 @@ const STACK_BINARY_DRILLS = [
       'Always move left one index at a time'
     ],
     correctIndex: 0,
-    explanation: 'The right endpoint identifies which sorted segment contains the rotation minimum. Keep mid when it could itself be the answer.'
+    explanation: 'Compare against the right endpoint to identify which sorted segment contains the rotation minimum. When nums[mid] <= nums[right], mid remains a possible answer, so do not discard it.'
   },
   {
     id: 'sb-s2-find-min-rotated',
@@ -458,7 +458,7 @@ const STACK_BINARY_DRILLS = [
       'else right = mid',
       '}\nreturn nums[left]'
     ],
-    explanation: 'In the sorted case, mid may be the minimum, so set right to mid rather than mid - 1.'
+    explanation: 'Use the overflow-safe midpoint `left + (right - left) / 2`. If nums[mid] > nums[right], the minimum is strictly to the right, so left = mid + 1. Otherwise mid may itself be the inflection minimum: set right = mid. Setting right = mid - 1 can evict the answer. This distinction from exact-match binary search is essential.'
   },
   {
     id: 'sb-s3-find-min-rotated',
@@ -473,6 +473,6 @@ const STACK_BINARY_DRILLS = [
     codeTemplate: 'if (nums[mid] > nums[right]) left = mid + 1 else right = ___',
     answers: ['mid'],
     hint: 'Unlike exact-match search, mid can still be the minimum candidate.',
-    explanation: 'Setting `right = mid` retains the possible answer. Using `mid - 1` could discard the minimum.'
+    explanation: 'Setting `right = mid` retains the possible answer. Using `right = mid - 1` could discard the inflection minimum; use the overflow-safe midpoint `left + (right - left) / 2`.'
   }
 ];
