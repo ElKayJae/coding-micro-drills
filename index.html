@@ -547,12 +547,14 @@
       'linked-list-reorder',
       'linked-list-merge-two-sorted',
       'linked-list-remove-nth-from-end',
+      'linked-list-add-two-numbers',
       'bit-hamming-weight'
     ];
 
     const COMPLETED_COVERAGE_MIGRATION_V1_KEY = 'kdrill_completed_coverage_v1';
     const COMPLETED_COVERAGE_MIGRATION_V2_KEY = 'kdrill_completed_coverage_v2';
     const COMPLETED_COVERAGE_MIGRATION_V3_KEY = 'kdrill_completed_coverage_v3';
+    const COMPLETED_COVERAGE_MIGRATION_V4_KEY = 'kdrill_completed_coverage_v4';
     function loadCoveredLessonIds() {
       try {
         const raw = localStorage.getItem('kdrill_covered_lessons');
@@ -560,6 +562,7 @@
           localStorage.setItem(COMPLETED_COVERAGE_MIGRATION_V1_KEY, '1');
           localStorage.setItem(COMPLETED_COVERAGE_MIGRATION_V2_KEY, '1');
           localStorage.setItem(COMPLETED_COVERAGE_MIGRATION_V3_KEY, '1');
+          localStorage.setItem(COMPLETED_COVERAGE_MIGRATION_V4_KEY, '1');
           return new Set(DEFAULT_COVERED_LESSON_IDS);
         }
         const parsed = JSON.parse(raw);
@@ -586,6 +589,13 @@
           }
           localStorage.setItem('kdrill_covered_lessons', JSON.stringify([...coveredIds]));
           localStorage.setItem(COMPLETED_COVERAGE_MIGRATION_V3_KEY, '1');
+        }
+        if (localStorage.getItem(COMPLETED_COVERAGE_MIGRATION_V4_KEY) !== '1') {
+          if (knownIds.has('linked-list-add-two-numbers')) {
+            coveredIds.add('linked-list-add-two-numbers');
+          }
+          localStorage.setItem('kdrill_covered_lessons', JSON.stringify([...coveredIds]));
+          localStorage.setItem(COMPLETED_COVERAGE_MIGRATION_V4_KEY, '1');
         }
         return coveredIds;
       } catch (error) {

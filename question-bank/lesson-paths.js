@@ -216,6 +216,12 @@ const TOPIC_LESSON_PATHS = [
         stages: [[{ id: 'll-s1-remove-nth-from-end' }], [{ id: 'll-s2-remove-nth-from-end' }], [{ id: 'll-s3-remove-nth-from-end' }]]
       },
       {
+        id: 'linked-list-add-two-numbers',
+        deck: 'linkedlist',
+        title: 'Add Two Numbers',
+        stages: [[{ id: 'll-s1-add-two-numbers' }], [{ id: 'll-s2-add-two-numbers' }], [{ id: 'll-s3-add-two-numbers' }]]
+      },
+      {
         id: 'bit-hamming-weight',
         deck: 'bitmanipulation',
         title: 'Number of 1 Bits',

@@ -233,5 +233,65 @@ const LINKED_LIST_DRILLS = [
     answers: ['slow?.next?.next'],
     hint: 'Follow the successor link twice, accounting for nullable nodes.',
     explanation: 'Assigning the node after `slow.next` to `slow.next` skips the target. Safe calls keep the pointer update null-safe.'
+  },
+  {
+    id: 'll-s1-add-two-numbers',
+    deck: 'linkedlist',
+    stage: 1,
+    type: 'mcq',
+    problem: 'Add Two Numbers',
+    pattern: 'Two Linked Lists · Digit-by-Digit Carry',
+    goal: 'Add two non-negative numbers whose digits are stored in reverse order.',
+    example: '[2→4→3] + [5→6→4] → [7→0→8]',
+    prompt: 'How should a missing node from a shorter list contribute to a sum?',
+    options: [
+      'Treat it as digit 0 with an Elvis fallback',
+      'Stop the loop immediately',
+      'Use the carry as the missing node’s value',
+      'Copy the remaining node reversed'
+    ],
+    correctIndex: 0,
+    explanation: 'An absent current node contributes zero. `curr1?.val ?: 0` and `curr2?.val ?: 0` safely normalize both lists to the same per-position sum.'
+  },
+  {
+    id: 'll-s2-add-two-numbers',
+    deck: 'linkedlist',
+    stage: 2,
+    type: 'chain',
+    problem: 'Add Two Numbers',
+    pattern: 'Dummy Head · Carry Propagation',
+    goal: 'Build the sum list one digit at a time while carrying overflow.',
+    example: 'When 9 + 9 + carry 1 produces 19, append 9 and carry 1.',
+    prompt: 'Order the digit-addition steps:',
+    steps: [
+      'Create a dummy head and result pointer, then initialize pointers and carry',
+      'Repeat while either list has a node or carry remains',
+      'Sum both nullable digits plus carry, then derive the new carry',
+      'Advance both input pointers and append the digit node',
+      'Return dummy.next after all carry has been appended'
+    ],
+    stepCode: [
+      'val dummy = ListNode(0)\nvar ans = dummy\nvar curr1 = l1\nvar curr2 = l2\nvar carry = 0',
+      'while (curr1 != null || curr2 != null || carry != 0) {',
+      'val sum = (curr1?.`val` ?: 0) + (curr2?.`val` ?: 0) + carry\ncarry = sum / 10',
+      'curr1 = curr1?.next\ncurr2 = curr2?.next\nval nextNode = ListNode(sum % 10)\nans.next = nextNode\nans = nextNode\n}',
+      'return dummy.next'
+    ],
+    explanation: 'Each loop position contributes at most one digit from each list and at most one carry. The loop continues until both lists end and carry becomes zero, so a final carry creates an extra node. Time is O(max(m,n)); auxiliary space is O(max(m,n)) for the result list.'
+  },
+  {
+    id: 'll-s3-add-two-numbers',
+    deck: 'linkedlist',
+    stage: 3,
+    type: 'syntax',
+    problem: 'Add Two Numbers',
+    pattern: 'Kotlin · Elvis and Carry',
+    goal: 'Write the per-digit sum while safely treating a missing node as zero.',
+    example: 'curr1 = null, curr2.val = 8, carry = 1 → sum = 9',
+    prompt: 'Complete the nullable-digit sum:',
+    codeTemplate: 'val sum = (curr1?.`val` ?: 0) + (curr2?.`val` ?: 0) + ___',
+    answers: ['carry'],
+    hint: 'The digit sum also includes the carry from the previous position.',
+    explanation: 'Parens make the Elvis-fallback values explicit. Adding `carry` last contributes the propagated carry to the current position.'
   }
 ];
